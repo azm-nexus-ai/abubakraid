@@ -1,4 +1,5 @@
 import { name, email, programmes, social } from './content.js';
+import { publication } from './publication.js';
 
 export const arrows = {
   arrow: 'M4 12h16m-7-7 7 7-7 7',
@@ -90,6 +91,8 @@ export function layout({ route, title, description, body }, origin) {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name,
+    alternateName: 'Abu Bakr Aid Foundation',
+    legalName: publication.legalName,
     email,
     sameAs: social.map(([, url]) => url),
     ...(origin && { url: origin + '/', logo: origin + '/assets/emblem-primary.svg' }),

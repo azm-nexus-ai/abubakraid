@@ -13,7 +13,7 @@ import {
   invitation,
 } from './layout.js';
 
-import { givingPage, legalRows, privacyRows } from './disclosures.js';
+import { brandStatement, givingPage, legalRows, privacyRows } from './disclosures.js';
 import { publication } from './publication.js';
 
 export function makePages(payment = null, profile = publication) {
@@ -63,6 +63,7 @@ export function makePages(payment = null, profile = publication) {
   <div class="wrap block split"><div>${kicker('About us')}<h1>Abū Bakr <em>Aid Foundation</em></h1>
   <p>Our work starts with everyday needs. A meal to share. Water for a family’s daily routines. A place for children to learn.</p>
   <p>Families, cooks, volunteers and supporters all play a part in our Friday Charity Project in Potiskum. Beyond Friday meals, we have built one well and plan to build a school.</p>
+  <p>${brandStatement(profile)}</p>
   ${btn('/mission/', 'Mission and vision')}</div>${seal}</div>
   <section class="tint"><div class="wrap block">${kicker('Our values')}<h2>What guides <em>our work</em></h2>
   <div class="grid values">${[
@@ -261,13 +262,13 @@ export function makePages(payment = null, profile = publication) {
     payment
       ? 'Review the named recipient and their role before giving through PayPal.'
       : 'Read about donation availability and how to verify requests for support.',
-    givingPage(payment),
+    givingPage(payment, profile),
   );
   page(
     '/legal/',
     'Legal notice',
     'Website operator and contact information for Abū Bakr Aid Foundation.',
-    lead('Site information', 'Legal <em>notice</em>', name) + list(legalRows(profile)),
+    lead('Site information', 'Legal <em>notice</em>', brandStatement(profile)) + list(legalRows(profile)),
   );
   page(
     '/privacy/',
@@ -280,11 +281,7 @@ export function makePages(payment = null, profile = publication) {
     ) +
       list([
         ...privacyRows(profile, payment),
-        [
-          'Site information',
-          'For operator and contact details, see the legal notice.',
-          link('/legal/', 'Legal notice'),
-        ],
+        ['Website operator', brandStatement(profile), link('/legal/', 'Legal notice')],
       ]),
   );
 

@@ -70,6 +70,9 @@ try {
     titles.add(await page.title());
     assert.equal(await page.locator('[name=description]').getAttribute('content'), item.description);
     const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+    assert.equal(schema.name, 'Abū Bakr Aid Foundation');
+    assert.equal(schema.alternateName, 'Abu Bakr Aid Foundation');
+    assert.equal(schema.legalName, 'Abu Bakr Legacy Foundation');
     assert.deepEqual(
       schema.sameAs,
       social.map(([, url]) => url),

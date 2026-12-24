@@ -34,8 +34,12 @@ The three story videos retain the original artwork and on-screen words, with aud
 
 These exports show preparation and materials. Verify clearance for public use of the selected web exports and films with the Foundation before publishing.
 
+## Public and registered names
+
+The Foundation confirmed that Abu Bakr Aid Foundation is its public brand and Abu Bakr Legacy Foundation is its registered name in Nigeria. The approved visual identity uses the spelling Abū Bakr Aid Foundation. The supplied Corporate Affairs Commission overview lists the entry as “Incorporated Trustee” with an approved incorporation application. Check the final register details against the certificate before publication. The application reference and date are omitted. The overview establishes neither tax treatment nor authority to receive donations through a particular account.
+
 ## Contact and social verification
 
 Sadiq confirmed abubakraidfoundation@gmail.com as the public inbox. The connected publishing profile identified X @AbuBakrAidOrg and YouTube @abubakraidfoundation (channel UCRMhgMKz2QPOEiffTI55W0g) with matching Foundation names. The other requested accounts could not be verified and are omitted. Use only Foundation-confirmed URLs for additional channels.
 
-Vercel is the designated host and Spaceship manages the domain. The legal entity and applicable privacy obligations remain open. Financial reporting can expand when approved figures or reports are available.
+Vercel is the designated host and Spaceship manages the domain. The remaining operator details and applicable privacy obligations require review. Financial reporting can expand when approved figures or reports are available.

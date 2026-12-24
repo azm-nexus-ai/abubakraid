@@ -11,6 +11,10 @@ const escape = (text) =>
     .replaceAll("'", '&#39;');
 const inbox = `<a class="address" href="mailto:${email}">${email}</a>`;
 
+export function brandStatement(profile) {
+  return `${escape(name)} is the public name of ${escape(profile.legalName)}, registered in ${escape(profile.jurisdiction)}.`;
+}
+
 export function legalRows(profile) {
   const rows = [
     ['Website operator', profile.legalName],
@@ -76,7 +80,7 @@ export function privacyRows(profile, payment) {
   ];
 }
 
-export function givingPage(payment) {
+export function givingPage(payment, profile) {
   const instructions = payment
     ? `
     <h2>Check the recipient</h2>
@@ -92,7 +96,8 @@ export function givingPage(payment) {
     ${btn(mail('Giving to ' + name), 'Ask about giving', '', 'up')}`;
   return `<section class="wrap block giving">
     <div>${kicker('Support our work')}<h1>Give with <em>care.</em></h1>
-    <p>Thank you for thinking of the children and families we serve. We want you to know who receives your gift before you give.</p>
+    <p>Thank you for thinking of the children and families we serve.</p>
+    <p>${brandStatement(profile)}</p>
     ${link('/impact/', 'Impact and transparency')}</div>
     <div class="recipient">${motif('heart')}${instructions}</div>
     </section>

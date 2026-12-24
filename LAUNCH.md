@@ -1,13 +1,13 @@
 # Abū Bakr Aid Foundation · Launchplan
 
-**Stand vor Veröffentlichung** Die Foundation hat Marke, Inhalte, Missionstexte und Kontakt freigegeben. Der Rechtsträger, die rechtliche Prüfung und die finale Veröffentlichung sind noch offen. Ein Push löst laut vercel.json keinen automatischen Git-Build aus. Der gehostete Build verlangt zusätzlich zwei Freigaben für genau denselben Commit. Der Code prüft die Vollständigkeit und Zuordnung der Angaben. Die inhaltliche Rechtsprüfung bleibt erforderlich.
+**Stand vor Veröffentlichung** Die Foundation hat Marke, Inhalte, Missionstexte und Kontakt freigegeben. Der bestätigte öffentliche Markenname Abu Bakr Aid Foundation wird im Markenauftritt als Abū Bakr Aid Foundation geschrieben. Eingetragener Name in Nigeria ist Abu Bakr Legacy Foundation. Die Prüfung der Pflichtangaben und die finale Veröffentlichung stehen noch aus. Ein Push löst laut vercel.json keinen automatischen Git-Build aus. Der gehostete Build verlangt zusätzlich zwei Freigaben für genau denselben Commit. Der Code prüft die Vollständigkeit und Zuordnung der Angaben. Die inhaltliche Rechtsprüfung bleibt erforderlich.
 
 ## Deliverables Required from Sadiq
 
 | Thema | Benötigt |
 | --- | --- |
 | Spaceship, später möglich | Für die eigene Domain den exakten Domainnamen und gewünschte Hauptadresse mit oder ohne www bestätigen. DNS-Änderungen später im autorisierten Konto durchführen oder delegierten Zugriff für diese Domain bereitstellen. |
-| Betreiber | Nigeria ist als Sitzland bestätigt. Rechtlichen Namen, Rechtsform, vollständige zustellfähige Anschrift und vertretungsberechtigte Person bestätigen. Die Zuordnung zum öffentlichen Namen sowie Registerangaben anhand der Gründungsurkunde oder eines aktuellen Auszugs der Corporate Affairs Commission prüfen. |
+| Betreiber | Vollständige zustellfähige Anschrift und Namen der vertretungsberechtigten Person bestätigen. Für die Registerangaben die endgültige Nummer und den genauen Wortlaut der Rechtsform aus der Urkunde oder einem aktuellen Auszug der Corporate Affairs Commission abgleichen. Die Vorgangsreferenz aus der Übersicht ist kein Nachweis der endgültigen Registernummer. |
 | Datenschutz | Verantwortliche Stelle, Zielmärkte, zuständige Kontaktstelle, tatsächliche Aufbewahrung und Löschung von Anfragen sowie etwaige weitere Dienstleister bestätigen. |
 | PayPal, optional | Kontoland und Kontotyp, verifizierter Empfängername, Nachweis der Berechtigung zur Sammlung für die Foundation und Bestätigung der angezeigten Zahlungsadresse oder eine geprüfte PayPal-Button-ID. Alternativ bis zum offiziellen Konto deaktiviert lassen. |
 | Freigabe | Geprüfte Rechtstexte für den endgültigen Stand. Anschließend Sadiqs ausdrückliches Ja zur Veröffentlichung dieses Standes. |

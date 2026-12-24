@@ -29,6 +29,23 @@ const button = {
 };
 const config = JSON.parse(readFileSync('vercel.json', 'utf8'));
 
+test('The public brand identifies the Nigerian operator separately from any payment recipient', () => {
+  const pages = makePages();
+  for (const route of ['/about/', '/legal/', '/privacy/', '/donate/']) {
+    const { body } = pages.find((item) => item.route === route);
+    assert.match(
+      body,
+      /Abū Bakr Aid Foundation is the public name of Abu Bakr Legacy Foundation, registered in Nigeria\./,
+    );
+    assert.doesNotMatch(body, /CAC\/COM\//);
+  }
+  const legal = pages.find((item) => item.route === '/legal/').body;
+  assert.match(legal, /Website operator<\/h2><div><p>Abu Bakr Legacy Foundation<\/p>/);
+  assert.match(legal, /Legal form<\/h2><div><p>Incorporated Trustee<\/p>/);
+  const giving = pages.find((item) => item.route === '/donate/').body;
+  assert.doesNotMatch(giving, /<dt>PayPal recipient<\/dt>/);
+});
+
 test('Vercel uses a guarded static build with no Git auto-deployments', () => {
   assert.equal(config.git.deploymentEnabled, false);
   assert.equal(config.outputDirectory, 'dist');
