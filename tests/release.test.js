@@ -115,39 +115,46 @@ test('Only the project review branch builds an unindexed preview with payments o
   }
 });
 
-test('Draft operator details appear only on the review legal page and cannot authorize production', () => {
+test('Public and preview pages never render residential or personal operator fields', () => {
+  const personal = {
+    address: 'Example private street',
+    representative: 'Example Chair',
+    ...fixture,
+  };
   const draft = {
-    REVIEW_REGISTERED_ADDRESS: ' Test location & district ',
-    REVIEW_CHAIRMAN: 'Example <Chair>',
-  };
-  const preview = releaseSettings(
-    { ...draft, SITE_URL: 'https://example.org', LOCAL_OPERATOR_REVIEW: '1' },
-    false,
-  );
-  assert.equal(preview.origin, '');
-  assert.equal(preview.payment, null);
-  const pending = { ...fixture, address: '', representative: '' };
-  const pages = makePages(preview.payment, pending, preview.review);
-  const legal = pages.find((item) => item.route === '/legal/').body;
-  assert.match(legal, /Registered address<\/h2><div><p>Test location &amp; district<\/p>/);
-  assert.match(legal, /Chairman and trustee<\/h2><div><p>Example &lt;Chair&gt;<\/p>/);
-  assert.doesNotMatch(legal, /Provisional address|Represented by|<Chair>/);
-  for (const page of pages.filter((item) => item.route !== '/legal/')) {
-    assert.doesNotMatch(layout(page, ''), /Test location|Example &lt;Chair/);
-  }
-  const confirmed = makePages(null, fixture, preview.review).find(
-    (item) => item.route === '/legal/',
-  ).body;
-  assert.doesNotMatch(confirmed, /Provisional address|Test location|Example &lt;Chair/);
-  const ready = {
-    ...env,
-    ...draft,
     LOCAL_OPERATOR_REVIEW: '1',
-    SITE_URL: 'https://abubakraid.vercel.app',
+    REVIEW_CHAIRMAN: personal.representative,
+    REVIEW_REGISTERED_ADDRESS: personal.address,
   };
-  assert.throws(() => releaseSettings(ready, true, pending), /address, representative/);
-  assert.equal(releaseSettings(ready, true, fixture).review, undefined);
-  assert.equal(releaseSettings(draft, false, pending).review, undefined);
+  const ready = { ...env, ...draft, SITE_URL: 'https://abubakraid.vercel.app' };
+  const production = releaseSettings(ready, true, personal);
+  assert.equal(production.review, undefined);
+  assert.equal(releaseSettings(draft, false, personal).review, undefined);
+  for (const review of [true, false]) {
+    const pages = makePages(null, personal, review);
+    for (const page of pages) {
+      const html = layout(page, review ? '' : production.origin);
+      assert.doesNotMatch(
+        html,
+        /Example private street|Example Chair|Registered address|Chairman and trustee|Provisional address|Represented by|@icloud\.com|paypal\.com/i,
+      );
+    }
+    const legal = pages.find((item) => item.route === '/legal/').body;
+    assert.equal(legal.includes('Review copy'), review);
+    assert.ok(legal.includes('Lagos State, Nigeria'));
+    const privacy = pages.find((item) => item.route === '/privacy/').body;
+    for (const value of [
+      'Data controller',
+      'Abu Bakr Legacy Foundation, Lagos State, Nigeria',
+      'Retention',
+      '12 months after closure',
+      'International processing',
+      'section 25(1)(b)(v)',
+      email,
+    ]) {
+      assert.ok(privacy.includes(value));
+    }
+  }
 });
 
 test('Neither approval is transferable across revisions, missing legal data fails closed', () => {
@@ -190,7 +197,7 @@ test('Canonical URLs reject invalid origins', () => {
 test('The project production hostname still requires complete legal and launch approvals', () => {
   const ready = { ...env, SITE_URL: 'https://abubakraid.vercel.app' };
   assert.equal(releaseSettings(ready, true, fixture).origin, ready.SITE_URL);
-  assert.throws(() => releaseSettings(ready, true, { ...fixture, representative: '' }), /representative/);
+  assert.throws(() => releaseSettings(ready, true, { ...fixture, location: '' }), /location/);
   assert.throws(() => releaseSettings({ ...ready, LEGAL_REVIEW_SHA: '' }, true, fixture), /legal review/);
   assert.throws(
     () => releaseSettings({ ...ready, LAUNCH_APPROVED_SHA: '' }, true, fixture),

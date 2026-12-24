@@ -556,6 +556,16 @@ details[open] .down {
   margin-bottom: 18px;
 }
 
+.privacy-note {
+  padding-block: 22px;
+  font-size: 15px;
+  text-align: center;
+}
+.privacy-note .text-link {
+  margin: 0 0 0 6px;
+  font-size: inherit;
+}
+
 /* Interior pages */
 .intro {
   background: var(--color-sage);

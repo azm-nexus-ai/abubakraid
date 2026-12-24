@@ -19,15 +19,11 @@ export function legalRows(profile, review) {
   const rows = [
     ['Website operator', profile.legalName],
     ['Legal form', profile.legalForm],
-    ['Jurisdiction', profile.jurisdiction],
+    ['Location', profile.location],
     [
       'Registration',
       `Corporate Affairs Commission (CAC)\nIT number ${profile.registration}\nRegistered on ${profile.registrationDate}`,
     ],
-    ['Registered address', profile.address || review?.registeredAddress],
-    profile.representative
-      ? ['Represented by', profile.representative]
-      : ['Chairman and trustee', review?.chairman],
     ['Further disclosures', profile.additionalDisclosures],
   ]
     .filter(([, value]) => value)
@@ -42,10 +38,13 @@ export function legalRows(profile, review) {
 
 export function privacyRows(profile, payment) {
   return [
-    ...(profile.controller ? [['Data controller', escape(profile.controller)]] : []),
+    [
+      'Data controller',
+      `${escape(profile.controller)}, ${escape(profile.location)}. We are responsible for this website and the Foundation’s inbox. You can reach us at ${inbox}.`,
+    ],
     [
       'Browsing and hosting',
-      'We serve the site’s fonts, pictures and films directly. Our site code sets no cookies and uses no advertising or analytics trackers. Vercel hosts the site and may process your IP address, the requested URL, browser information and request time to deliver pages, diagnose errors and protect the service.',
+      'We serve the site’s fonts, pictures and films directly. This website sets no cookies and uses no advertising or analytics trackers. Vercel hosts the site and may process your IP address, approximate location, the requested URL, browser information and request time to deliver pages, diagnose errors and protect the service.',
     ],
     [
       'Messages and external links',
@@ -58,12 +57,16 @@ export function privacyRows(profile, payment) {
       'Under the Nigeria Data Protection Act 2023, you can ask whether we hold personal information about you and request a copy. Depending on the circumstances, you can ask us to correct, erase, restrict or transfer your data or object to how we use it. If we rely on consent, you can withdraw it at any time. This website does not profile visitors or make automated decisions about eligibility for aid.',
       link(mail('Personal data request'), 'Make a privacy request'),
     ],
-    ...(profile.rightsAndTransfers
-      ? [['Your rights and international transfers', escape(profile.rightsAndTransfers)]]
-      : []),
+    [
+      'International processing',
+      escape(profile.rightsAndTransfers),
+      link('https://vercel.com/legal/privacy-notice', 'Vercel privacy notice') +
+        '<br>' +
+        link('https://policies.google.com/privacy?hl=en', 'Google privacy policy'),
+    ],
     [
       'Images and permissions',
-      'The homepage artwork is an AI-generated illustration. The gallery and films come from the Foundation archive. Please ask permission before reproducing the Foundation’s name, marks, images, films or written material.',
+      'The homepage artwork is an AI-generated illustration. The gallery and films come from the Foundation archive. To raise a concern about an image or ask for its removal, send us the page link. Please ask permission before reproducing the Foundation’s name, marks, images, films or written material.',
     ],
     [
       'Giving safely',

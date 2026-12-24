@@ -16,7 +16,7 @@ import {
 import { brandStatement, givingPage, legalRows, privacyRows } from './disclosures.js';
 import { publication } from './publication.js';
 
-export function makePages(payment = null, profile = publication, review) {
+export function makePages(payment = null, profile = publication, review = false) {
   const pages = [];
   function page(route, title, description, body) {
     pages.push({ route, title, description, body });
@@ -52,7 +52,8 @@ export function makePages(payment = null, profile = publication, review) {
     ${link('/about/', 'Meet the Foundation')}
   </div>${seal}</section>
   <section class="tint"><div class="block wrap">${kicker('News and updates')}<h2>Foundation <em>stories</em></h2>${stories}</div></section>
-  ${invitation}`,
+  ${invitation}
+  <aside class="wrap privacy-note" aria-label="Website privacy">This website uses no cookies or advertising trackers. ${link('/privacy/', 'How we handle your data')}</aside>`,
   );
 
   page(
@@ -255,7 +256,7 @@ export function makePages(payment = null, profile = publication, review) {
     ],
     [
       'Protect your privacy',
-      'Please leave out identity documents, bank details and sensitive information about children. For an image concern, send the page link and a short description.',
+      'We use Gmail, which may process messages outside Nigeria. We keep routine enquiries for 12 months after closure. Please leave out identity documents, bank details and sensitive information about children. For an image concern, send the page link and a short description.',
       link('/privacy/', 'Privacy and legal information'),
     ],
   ])}`,

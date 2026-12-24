@@ -92,7 +92,12 @@ try {
         assert.ok(
           url.startsWith('mailto:' + email) ||
             schema.sameAs.includes(url) ||
-            (route === '/privacy/' && url === 'https://ndpc.gov.ng/contact/'),
+            (route === '/privacy/' &&
+              [
+                'https://ndpc.gov.ng/contact/',
+                'https://vercel.com/legal/privacy-notice',
+                'https://policies.google.com/privacy?hl=en',
+              ].includes(url)),
           url,
         );
     }

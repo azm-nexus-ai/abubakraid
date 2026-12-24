@@ -6,8 +6,7 @@ const required = [
   'jurisdiction',
   'registration',
   'registrationDate',
-  'address',
-  'representative',
+  'location',
   'controller',
   'privacyTerms',
   'retention',
@@ -118,15 +117,5 @@ export function releaseSettings(env, hosted, data = publication) {
     };
   }
   // Local builds never provide a live payment link or grant publication rights.
-  if (env.LOCAL_OPERATOR_REVIEW === '1') {
-    return {
-      origin: '',
-      payment: null,
-      review: {
-        registeredAddress: env.REVIEW_REGISTERED_ADDRESS?.trim(),
-        chairman: env.REVIEW_CHAIRMAN?.trim(),
-      },
-    };
-  }
   return { origin: env.SITE_URL ? productionOrigin(env.SITE_URL) : '', payment: null };
 }

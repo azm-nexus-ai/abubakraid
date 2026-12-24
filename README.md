@@ -33,6 +33,6 @@ The test suite prefers CHROMIUM, then /usr/bin/chromium, then the Playwright bro
 
 ## Deployment
 
-The Foundation has selected Vercel with DNS managed through Spaceship. See the [launch plan and outstanding inputs](LAUNCH.md). Production is locked pending review and Sadiq’s final authorisation. Git automatic deployment is disabled in vercel.json. Local builds omit the payment link. Setting SITE_URL locally exercises canonical URLs, sharing metadata, sitemap.xml and robots.txt without publishing anything.
+The Foundation has selected Vercel with DNS managed through Spaceship. See the [launch plan and outstanding inputs](LAUNCH.md). Each production build requires the reviewed revision and the Foundation’s launch authorisation to match the deployment commit. Git automatic deployment is disabled in vercel.json. Local builds omit the payment link. Setting SITE_URL locally exercises canonical URLs, sharing metadata, sitemap.xml and robots.txt without publishing anything.
 
 The web source and public payment disclosures live in [disclosures.js](src/disclosures.js). Only verified public operator details belong in [publication.js](src/publication.js). Never add secrets or payment credentials there.
