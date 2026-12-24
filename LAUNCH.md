@@ -6,7 +6,6 @@
 
 | Thema | Benötigt |
 | --- | --- |
-| Vercel | Abrechnung im Team AZM Nexus klären. Der Projektantrag erhielt HTTP 402. Falls ein anderes Team vorgesehen ist, dieses benennen. |
 | Spaceship | Exakten Domainnamen und gewünschte Hauptadresse mit oder ohne www bestätigen. DNS-Änderungen später im autorisierten Konto durchführen oder delegierten Zugriff für diese Domain bereitstellen. |
 | Betreiber | Rechtlicher Name, Rechtsform, Sitzland, vollständige zustellfähige Anschrift und vertretungsberechtigte Person. Register, Nummer, Aufsicht, weitere Kontaktdaten und sonstige Pflichtangaben soweit einschlägig. |
 | Datenschutz | Verantwortliche Stelle, Zielmärkte, zuständige Kontaktstelle, tatsächliche Aufbewahrung und Löschung von Anfragen sowie etwaige weitere Dienstleister bestätigen. |
@@ -36,7 +35,7 @@ Empfängername, Währung, Gebühren, mögliche Wiederholung und Abbruch in der P
 
 ## Vercel und Spaceship
 
-1. Im zugehörigen Vercel-Team das leere Projekt `abubakraid` ohne initiales Deployment einrichten. Framework Other, Node 24, Root im Repository-Stamm. Die versionierte [Vercel-Konfiguration](vercel.json) setzt `npm ci --ignore-scripts --omit=dev`, `npm run build:vercel` und `dist`. Quellcode, Logs und Vorschauen privat halten. Keine Analytics oder Toolbar hinzufügen.
+1. Das bestehende Vercel-Projekt `abubakraid` verwenden. Framework Other, Node 24, Root im Repository-Stamm. Die versionierte [Vercel-Konfiguration](vercel.json) setzt `npm ci --ignore-scripts --omit=dev`, `npm run build:vercel` und `dist`. In `public/` liegen nur statische Ressourcen. Die erzeugten HTML-Seiten liegen in `dist/`. Vor einer manuellen Vorschau von `launch/vercel-readiness` den Anmeldeschutz von Vercel prüfen. Der Preview-Build enthält weder Zahlungslink noch Sitemap. Keine Vorschau auf eine Produktionsdomain legen. Vor dem Launch sicherstellen, dass der Produktionszweig die geprüfte Build-Konfiguration enthält.
 2. Vom Betreiber bestätigte Domain und www-Variante im Projekt vorsehen. Bestehende DNS-Zone sichern. Prüfen, welche Nameserver autoritativ sind. Bei externer DNS-Verwaltung die Einträge dort setzen. Keine Änderung der Nameserver oder Übertragung der Domain erforderlich.
 3. Projektspezifische Sollwerte aus Vercel Domains ermitteln. Die folgende Tabelle ist ein Arbeitsplan. Es gibt noch keine bestätigten Zielwerte. Änderungen, die Traffic umleiten, erst nach der Freigabe ausführen.
 

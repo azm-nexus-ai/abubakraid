@@ -52,8 +52,19 @@ export function paymentTarget(config) {
 export function releaseSettings(env, hosted, data = publication) {
   const onVercel = hosted || !!env.VERCEL || !!env.VERCEL_ENV;
   if (onVercel) {
-    // All hosted builds stay locked, including previews and non-indexed aliases.
     const sha = env.VERCEL_GIT_COMMIT_SHA;
+    // Vercel Authentication controls access to the review deployment. Never use
+    // production metadata or the payment recipient when building this branch.
+    if (
+      hosted &&
+      env.VERCEL_ENV === 'preview' &&
+      env.VERCEL_TARGET_ENV === 'preview' &&
+      env.VERCEL_PROJECT_ID === 'prj_4KXQLQVGYa7OyitSBOJYL1bc5rl0' &&
+      env.VERCEL_GIT_COMMIT_REF === 'launch/vercel-readiness' &&
+      /^[a-f0-9]{40}$/.test(sha || '')
+    ) {
+      return { origin: '', payment: null };
+    }
     const blockers = missingDetails(data);
     if (env.VERCEL_ENV !== 'production') blockers.push('production target');
     if (!/^[a-f0-9]{40}$/.test(sha || '')) blockers.push('Git revision');

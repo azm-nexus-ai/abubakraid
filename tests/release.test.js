@@ -39,6 +39,29 @@ test('Vercel uses a guarded static build with no Git auto-deployments', () => {
   assert.match(check.stderr, /final launch approval/);
 });
 
+test('Only the project review branch builds an unindexed preview with payments off', () => {
+  const preview = {
+    VERCEL_ENV: 'preview',
+    VERCEL_TARGET_ENV: 'preview',
+    VERCEL_PROJECT_ID: 'prj_4KXQLQVGYa7OyitSBOJYL1bc5rl0',
+    VERCEL_GIT_COMMIT_REF: 'launch/vercel-readiness',
+    VERCEL_GIT_COMMIT_SHA: sha,
+    SITE_URL: 'https://example.org',
+  };
+  const result = releaseSettings(preview, true, { ...fixture, paypal: button });
+  assert.deepEqual(result, { origin: '', payment: null });
+  assert.match(layout(makePages(result.payment)[0], result.origin), /noindex,nofollow/);
+  for (const change of [
+    { VERCEL_ENV: 'production' },
+    { VERCEL_TARGET_ENV: 'production' },
+    { VERCEL_PROJECT_ID: 'another-project' },
+    { VERCEL_GIT_COMMIT_REF: 'main' },
+    { VERCEL_GIT_COMMIT_SHA: '' },
+  ]) {
+    assert.throws(() => releaseSettings({ ...preview, ...change }, true, fixture), /Release blocked/);
+  }
+});
+
 test('Neither approval is transferable across revisions, missing legal data fails closed', () => {
   for (const key of ['LEGAL_REVIEW_SHA', 'LAUNCH_APPROVED_SHA', 'VERCEL_GIT_COMMIT_SHA', 'SITE_URL']) {
     assert.throws(() => releaseSettings({ ...env, [key]: '' }, true, fixture), /Release blocked/);
