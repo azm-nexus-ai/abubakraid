@@ -7,7 +7,7 @@
 | Thema | Benötigt |
 | --- | --- |
 | Spaceship, später möglich | Für die eigene Domain den exakten Domainnamen und gewünschte Hauptadresse mit oder ohne www bestätigen. DNS-Änderungen später im autorisierten Konto durchführen oder delegierten Zugriff für diese Domain bereitstellen. |
-| Betreiber | Vollständige zustellfähige Anschrift und Namen der vertretungsberechtigten Person bestätigen. Für die Registerangaben die endgültige Nummer und den genauen Wortlaut der Rechtsform aus der Urkunde oder einem aktuellen Auszug der Corporate Affairs Commission abgleichen. Die Vorgangsreferenz aus der Übersicht ist kein Nachweis der endgültigen Registernummer. |
+| Betreiber | Der Chairman hat seine Funktion bestätigt. Für die rechtliche Prüfung die vollständige Anschrift, den Umfang der Vertretungsbefugnis, die endgültige Registernummer und die Rechtsform mit den Gründungsunterlagen oder einem aktuellen Auszug der Corporate Affairs Commission abgleichen. Die Vorgangsreferenz aus der Übersicht ist kein Nachweis der endgültigen Registernummer. |
 | Datenschutz | Verantwortliche Stelle, Zielmärkte, zuständige Kontaktstelle, tatsächliche Aufbewahrung und Löschung von Anfragen sowie etwaige weitere Dienstleister bestätigen. |
 | PayPal, optional | Kontotyp und tatsächliche Empfängeranzeige in PayPal prüfen. Erlaubnis von PayPal für diese Sammlung, Vollmacht der Foundation und Abwicklung der Weiterleitung einschließlich Gebühren und Erstattungen klären. Alternativ bis zum offiziellen Konto deaktiviert lassen. |
 | Freigabe | Geprüfte Rechtstexte für den endgültigen Stand. Anschließend Sadiqs ausdrückliches Ja zur Veröffentlichung dieses Standes. |
@@ -15,6 +15,8 @@
 Keine Passwörter, Kontozugangsdaten, Zahlungsdaten, Identitätsdokumente oder privaten Schlüssel in das Repository oder den Chat übernehmen.
 
 ## Rechtsprüfung und Datenschutz
+
+Für die lokale Prüfung von `/legal/` kann der Build mit `LOCAL_OPERATOR_REVIEW=1` sowie `REVIEW_LOCATION` und `REVIEW_CHAIRMAN` ausgeführt werden. Werte nur lokal bereitstellen. Der Entwurf landet in einem eigenen temporären Verzeichnis außerhalb von `dist`. Bei Vercel werden diese Variablen ignoriert. Vorläufige Angaben bleiben außerhalb des Repositorys und ersetzen weder die Prüfung der Registeranschrift und Vertretung noch die Zahlungsberechtigung.
 
 Für Nigeria sind insbesondere die Informationspflichten nach Abschnitt 27, die Rechte nach Abschnitten 34 bis 38, Auslandsübermittlungen nach Abschnitten 41 bis 43 und das Beschwerderecht nach Abschnitt 46 des [Nigeria Data Protection Act 2023](https://ndpc.gov.ng/wp-content/uploads/2024/03/Nigeria_Data_Protection_Act_2023.pdf) zu prüfen. Artikel 27 der [Umsetzungsrichtlinie der NDPC von 2025](https://ndpc.gov.ng/wp-content/uploads/2025/07/NDP-ACT-GAID-2025-MARCH-20TH.pdf) behandelt die konkreten Hinweise an Betroffene. Die Datenschutzerklärung muss den tatsächlichen Betrieb abbilden.
 

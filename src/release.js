@@ -116,5 +116,15 @@ export function releaseSettings(env, hosted, data = publication) {
     };
   }
   // Local builds never provide a live payment link or grant publication rights.
+  if (env.LOCAL_OPERATOR_REVIEW === '1') {
+    return {
+      origin: '',
+      payment: null,
+      review: {
+        location: env.REVIEW_LOCATION?.trim(),
+        chairman: env.REVIEW_CHAIRMAN?.trim(),
+      },
+    };
+  }
   return { origin: env.SITE_URL ? productionOrigin(env.SITE_URL) : '', payment: null };
 }

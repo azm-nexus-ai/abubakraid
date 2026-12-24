@@ -15,22 +15,24 @@ export function brandStatement(profile) {
   return `${escape(name)} is the public name of ${escape(profile.legalName)}, registered in ${escape(profile.jurisdiction)}.`;
 }
 
-export function legalRows(profile) {
+export function legalRows(profile, review) {
   const rows = [
     ['Website operator', profile.legalName],
     ['Legal form', profile.legalForm],
     ['Jurisdiction', profile.jurisdiction],
-    ['Registered address', profile.address],
-    ['Represented by', profile.representative],
+    profile.address ? ['Registered address', profile.address] : ['Provisional address', review?.location],
+    profile.representative ? ['Represented by', profile.representative] : ['Chairman', review?.chairman],
     ['Registration', profile.registration],
     ['Further disclosures', profile.additionalDisclosures],
   ]
     .filter(([, value]) => value)
     .map(([title, value]) => [title, escape(value)]);
-  if (missingDetails(profile).length)
+  if (review || missingDetails(profile).length)
     rows.unshift([
       'Review copy',
-      'The operator details and privacy notice are awaiting verification. This draft is for internal review only.',
+      review?.location && !profile.address
+        ? 'The address below is provisional. We are checking the registered address and privacy notice before publication.'
+        : 'The operator details and privacy notice are awaiting verification. This draft is for internal review only.',
     ]);
   return [...rows, ['Contact', inbox, link('/privacy/', 'Read the privacy notice')]];
 }

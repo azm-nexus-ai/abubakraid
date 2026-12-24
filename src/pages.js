@@ -16,7 +16,7 @@ import {
 import { brandStatement, givingPage, legalRows, privacyRows } from './disclosures.js';
 import { publication } from './publication.js';
 
-export function makePages(payment = null, profile = publication) {
+export function makePages(payment = null, profile = publication, review) {
   const pages = [];
   function page(route, title, description, body) {
     pages.push({ route, title, description, body });
@@ -268,7 +268,8 @@ export function makePages(payment = null, profile = publication) {
     '/legal/',
     'Legal notice',
     'Website operator and contact information for Abū Bakr Aid Foundation.',
-    lead('Site information', 'Legal <em>notice</em>', brandStatement(profile)) + list(legalRows(profile)),
+    lead('Site information', 'Legal <em>notice</em>', brandStatement(profile)) +
+      list(legalRows(profile, review)),
   );
   page(
     '/privacy/',

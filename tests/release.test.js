@@ -78,7 +78,13 @@ test('Only the project review branch builds an unindexed preview with payments o
     SITE_URL: 'https://example.org',
   };
   const result = releaseSettings(
-    { ...preview, PAYPAL_RECIPIENT_NAME: 'Test Name', PAYPAL_RECIPIENT_EMAIL: 'sample@example.org' },
+    {
+      ...preview,
+      LOCAL_OPERATOR_REVIEW: '1',
+      REVIEW_CHAIRMAN: 'Example Chair',
+      PAYPAL_RECIPIENT_NAME: 'Test Name',
+      PAYPAL_RECIPIENT_EMAIL: 'sample@example.org',
+    },
     true,
     { ...fixture, paypal: collector },
   );
@@ -93,6 +99,38 @@ test('Only the project review branch builds an unindexed preview with payments o
   ]) {
     assert.throws(() => releaseSettings({ ...preview, ...change }, true, fixture), /Release blocked/);
   }
+});
+
+test('Draft operator details appear only on the review legal page and cannot authorize production', () => {
+  const draft = { REVIEW_LOCATION: ' Test location & district ', REVIEW_CHAIRMAN: 'Example <Chair>' };
+  const preview = releaseSettings(
+    { ...draft, SITE_URL: 'https://example.org', LOCAL_OPERATOR_REVIEW: '1' },
+    false,
+  );
+  assert.equal(preview.origin, '');
+  assert.equal(preview.payment, null);
+  const pending = { ...fixture, address: '', representative: '' };
+  const pages = makePages(preview.payment, pending, preview.review);
+  const legal = pages.find((item) => item.route === '/legal/').body;
+  assert.match(legal, /Provisional address<\/h2><div><p>Test location &amp; district<\/p>/);
+  assert.match(legal, /Chairman<\/h2><div><p>Example &lt;Chair&gt;<\/p>/);
+  assert.doesNotMatch(legal, /Registered address|Represented by|<Chair>/);
+  for (const page of pages.filter((item) => item.route !== '/legal/')) {
+    assert.doesNotMatch(layout(page, ''), /Test location|Example &lt;Chair/);
+  }
+  const confirmed = makePages(null, fixture, preview.review).find(
+    (item) => item.route === '/legal/',
+  ).body;
+  assert.doesNotMatch(confirmed, /Provisional address|Test location|Example &lt;Chair/);
+  const ready = {
+    ...env,
+    ...draft,
+    LOCAL_OPERATOR_REVIEW: '1',
+    SITE_URL: 'https://abubakraid.vercel.app',
+  };
+  assert.throws(() => releaseSettings(ready, true, pending), /address, representative/);
+  assert.equal(releaseSettings(ready, true, fixture).review, undefined);
+  assert.equal(releaseSettings(draft, false, pending).review, undefined);
 });
 
 test('Neither approval is transferable across revisions, missing legal data fails closed', () => {
