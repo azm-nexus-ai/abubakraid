@@ -68,10 +68,10 @@ const footer = `<footer><div class="wrap">
     <div><a href="/"><img src="/assets/horizontal-reverse.svg" width="732" height="194" alt="${name}"></a>
       <p>Helping children. Supporting people.<br>Building a better future.</p></div>
     <div><h2>Foundation</h2><a href="/about/">About us</a><a href="/mission/">Mission and vision</a><a href="/projects/">Initiatives and projects</a><a href="/impact/">Impact and transparency</a></div>
-    <div><h2>Explore</h2><a href="/news/">News and updates</a><a href="/gallery/">Gallery</a><a href="/get-involved/">Get involved</a><a href="/contact/">Contact</a></div>
+    <div><h2>Explore</h2><a href="/news/">News and updates</a><a href="/gallery/">Gallery</a><a href="/get-involved/">Get involved</a><a href="/donate/">Donations</a><a href="/contact/">Contact</a></div>
     <div><h2>Stay connected</h2><a href="mailto:${email}">${email}</a><div class="channels">${channels}</div></div>
   </div>
-  <div class="legal"><span>© ${name}</span><a href="/privacy/">Privacy and legal information</a></div>
+  <div class="legal"><span>© ${name}</span><div><a href="/legal/">Legal notice</a><a href="/privacy/">Privacy and legal information</a></div></div>
   </div></footer>`;
 export const invitation = `<aside class="join"><div class="wrap"><div>${kicker('Get involved')}<h2>Make time for <em>others.</em></h2></div>${btn('/get-involved/', 'Ways to help', 'gold')}</div></aside>`;
 export const lead = (label, title, intro) =>
@@ -102,7 +102,7 @@ export function layout({ route, title, description, body }, origin) {
 <meta name="theme-color" content="#0C3528">
 <meta property="og:type" content="website"><meta property="og:title" content="${full}">
 <meta property="og:description" content="${description}"><meta property="og:site_name" content="${name}">
-${index ? `<link rel="canonical" href="${url}"><meta property="og:url" content="${url}"><meta property="og:image" content="${origin}/share.jpg"><meta property="og:image:alt" content="Illustration of two smiling children in golden light">` : '<meta name="robots" content="noindex,nofollow">'}
+${index ? `<link rel="canonical" href="${url}"><meta property="og:url" content="${url}"><meta property="og:image" content="${origin}/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta property="og:image:alt" content="Illustration of two smiling children in golden light">` : '<meta name="robots" content="noindex,nofollow">'}
 <link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/tokens.css"><link rel="stylesheet" href="/style.css">

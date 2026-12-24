@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright';
-import { pages } from '../src/pages.js';
+import { makePages } from '../src/pages.js';
+const pages = makePages();
 import { server } from '../src/serve.js';
 import { programmes, social, email } from '../src/content.js';
 import { layout } from '../src/layout.js';
@@ -18,6 +19,13 @@ const targets = new Set();
 const fragments = new Set();
 let scans = 0;
 const context = await browser.newContext({ baseURL, reducedMotion: 'reduce' });
+await context.addInitScript({ path: axePath });
+await context.addInitScript(() => {
+  window.violations = [];
+  document.addEventListener('securitypolicyviolation', (e) =>
+    window.violations.push(e.violatedDirective),
+  );
+});
 const page = await context.newPage();
 page.setDefaultTimeout(5000);
 page.on('pageerror', (err) => failures.add(err.stack));
@@ -28,7 +36,7 @@ page.on('request', (r) => {
   if (!r.url().startsWith(baseURL + '/')) failures.add('Unexpected external request ' + r.url());
 });
 async function scan(label) {
-  if (!(await page.evaluate(() => Boolean(window.axe)))) await page.addScriptTag({ path: axePath });
+  assert.deepEqual(await page.evaluate(() => window.violations), [], 'CSP violations on ' + label);
   const violations = await page.evaluate(async () =>
     (
       await window.axe.run(document, {
@@ -102,6 +110,47 @@ try {
     assert.equal(res.status, path === '/404.html#main' ? 404 : 200, path);
   }
   console.log(pages.length + ' routes at 8 widths and ' + targets.size + ' unique local links checked');
+  for (const path of [
+    '/',
+    '/donate/',
+    '/privacy/',
+    '/legal/',
+    '/assets/hope-880.webp',
+    '/unavailable/',
+  ]) {
+    const response = await fetch(baseURL + path, { method: 'HEAD' });
+    assert.equal(response.status, path === '/unavailable/' ? 404 : 200);
+    const headers = response.headers;
+    assert.equal(headers.get('X-Content-Type-Options'), 'nosniff');
+    assert.equal(headers.get('X-Frame-Options'), 'DENY');
+    assert.equal(headers.get('Referrer-Policy'), 'no-referrer');
+    assert.match(headers.get('Permissions-Policy'), /camera=\(\)/);
+    assert.match(headers.get('Strict-Transport-Security'), /max-age=31536000/);
+    const csp = headers.get('content-security-policy');
+    for (const rule of [
+      "default-src 'none'",
+      "frame-ancestors 'none'",
+      "script-src 'self'",
+      "form-action 'none'",
+    ])
+      assert.ok(csp.includes(rule));
+    assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval/);
+    assert.equal(headers.has('set-cookie'), false);
+  }
+  const media = await fetch(baseURL + '/assets/spoonful.mp4', { headers: { Range: 'bytes=0-63' } });
+  assert.equal(media.status, 206);
+  assert.equal((await media.arrayBuffer()).byteLength, 64);
+  await page.goto('/get-involved/');
+  await page.locator('main [href="/donate/"]').click();
+  await page.getByText('Online giving is on hold').waitFor();
+  assert.equal(await page.locator('form,iframe,[href*="paypal.com"]').count(), 0);
+  assert.equal(
+    await page.locator('main .btn').getAttribute('href'),
+    'mailto:' + email + '?subject=' + encodeURIComponent('Giving to Abū Bakr Aid Foundation'),
+  );
+  await page.locator('footer [href="/legal/"]').click();
+  assert.equal(await page.locator('.address').textContent(), email);
+  assert.equal((await context.cookies()).length, 0);
   await page.setViewportSize({ width: 375, height: 820 });
   await page.goto('/');
   await page.locator('.toggle').click();

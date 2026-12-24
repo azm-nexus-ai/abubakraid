@@ -2,7 +2,7 @@
 
 ## Brand
 
-The Foundation’s Google Drive folder **Brand Identity** held two source PNGs, `abu-bakr-aid-nbg.png` and `abu-bakr-aid-foundation-logo-en.png`. Both remain unchanged. The separate `Abu-Bakr-Aid-Brand-Kit.zip` contains the evolved system. The former full signature supplies “Helping children. Supporting people. Building a better future.” and the values compassion, care and hope. The shorter homepage heading and the expanded mission and vision are proposed expressions of those ideas. Confirm wording before launch.
+The Foundation’s Google Drive folder **Brand Identity** held two source PNGs, `abu-bakr-aid-nbg.png` and `abu-bakr-aid-foundation-logo-en.png`. Both remain unchanged. The separate `Abu-Bakr-Aid-Brand-Kit.zip` contains the evolved system. The former full signature supplies “Helping children. Supporting people. Building a better future.” and the values compassion, care and hope. Sadiq approved the evolved identity, mission and website content for the launch preparation.
 
 The new hero is AI-generated editorial artwork of fictional figures. The site describes it as illustration. Never attribute the figures to an actual project. The 3D medallion is an interpretation of the traced emblem.
 
@@ -36,6 +36,6 @@ These exports show preparation and materials. Verify clearance for public use of
 
 ## Contact and social verification
 
-The email address in src/content.js comes from the Foundation’s Google Drive account. Confirm that inbox for public enquiries and stationery. The connected publishing profile identified X @AbuBakrAidOrg and YouTube @abubakraidfoundation (channel UCRMhgMKz2QPOEiffTI55W0g) with matching Foundation names. The other requested accounts could not be verified and are omitted. Use only Foundation-confirmed URLs for additional channels.
+Sadiq confirmed abubakraidfoundation@gmail.com as the public inbox. The connected publishing profile identified X @AbuBakrAidOrg and YouTube @abubakraidfoundation (channel UCRMhgMKz2QPOEiffTI55W0g) with matching Foundation names. The other requested accounts could not be verified and are omitted. Use only Foundation-confirmed URLs for additional channels.
 
-Confirm the legal entity details, applicable privacy obligations and deployment host before release. Financial reporting can expand when approved figures or reports are available.
+Vercel is the designated host and Spaceship manages the domain. The legal entity and applicable privacy obligations remain open. Financial reporting can expand when approved figures or reports are available.

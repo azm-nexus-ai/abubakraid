@@ -6,7 +6,9 @@
   "scripts": {
     "build": "node src/build.js",
     "start": "node src/serve.js",
-    "test": "npm run build && node tests/site.js"
+    "test": "npm run build && node --test tests/*.test.js && node tests/site.js",
+    "build:vercel": "node src/build.js --vercel",
+    "check:dns": "node src/dns.js"
   },
   "engines": {
     "node": ">=22"

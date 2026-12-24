@@ -1,6 +1,6 @@
 // Static preview, including byte range requests for seeking in MP4 files.
 import http from 'node:http';
-import { createReadStream, statSync } from 'node:fs';
+import { createReadStream, readFileSync, statSync } from 'node:fs';
 import { resolve, extname, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -18,6 +18,8 @@ const mime = {
   '.txt': 'text/plain',
 };
 const root = resolve('dist');
+const rules = JSON.parse(readFileSync('vercel.json', 'utf8')).headers[0];
+const security = Object.fromEntries(rules.headers.map(({ key, value }) => [key, value]));
 export const server = http.createServer((req, res) => {
   let path;
   try {
@@ -39,8 +41,7 @@ export const server = http.createServer((req, res) => {
   const headers = {
     'Content-Type': mime[extname(file)] || 'application/octet-stream',
     'Accept-Ranges': 'bytes',
-    'X-Content-Type-Options': 'nosniff',
-    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    ...security,
   };
   const range = req.headers.range?.match(/^bytes=(\d+)-(\d*)$/);
   let start = 0,

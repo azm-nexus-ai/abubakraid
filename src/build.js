@@ -1,12 +1,11 @@
 import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { pages } from './pages.js';
+import { makePages } from './pages.js';
+import { releaseSettings } from './release.js';
 import { layout } from './layout.js';
 
-const origin = process.env.SITE_URL?.replace(/\/$/, '') || '';
-if (origin && (!origin.startsWith('https://') || new URL(origin).origin !== origin)) {
-  throw new Error('SITE_URL must be an HTTPS origin without a path');
-}
+const { origin, payment } = releaseSettings(process.env, process.argv.includes('--vercel'));
+const pages = makePages(payment);
 rmSync('dist', { recursive: true, force: true });
 cpSync('public', 'dist', { recursive: true });
 for (const page of pages) {

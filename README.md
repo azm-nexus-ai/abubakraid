@@ -33,9 +33,6 @@ The test suite prefers CHROMIUM, then /usr/bin/chromium, then the Playwright bro
 
 ## Deployment
 
-1. Confirm the final HTTPS origin, hosting provider, public inbox, media permissions, identity and legal copy with the Foundation. Review the provider’s logging and retention terms. Recheck account ownership before adding any channel.
-2. Run `npm ci` and `npm test` on a clean checkout. Set **SITE_URL** to the approved HTTPS origin only, without a path. Run `npm run build` with that variable present. This enables indexing and creates absolute canonical URLs, sharing metadata, structured data and sitemap.xml. A build without SITE_URL intentionally sets noindex and disallows crawling. Neither directive protects private content.
-3. Publish **only dist/** at the root of the approved static host. Use directory index.html files, native 404 handling via 404.html, HTTPS, correct MIME types, byte ranges for MP4s and compression for text files. Set a short revalidation period for assets since their filenames are stable. Do not use a single-page fallback.
-4. Verify the canonical origin, sitemap, robots, redirect to HTTPS, a nonexistent URL, direct story links, media seeking and mail links on the deployed host. Recheck performance with real network throttling. Retain the previous deployment for rollback.
+The Foundation has selected Vercel with DNS managed through Spaceship. See the [launch plan and outstanding inputs](LAUNCH.md). Production is locked pending review and Sadiq’s final authorisation. Git automatic deployment is disabled in vercel.json. Local builds omit the payment link. Setting SITE_URL locally exercises canonical URLs, sharing metadata, sitemap.xml and robots.txt without publishing anything.
 
-There is no automatic publishing workflow in this repository.
+The web source and public payment disclosures live in [disclosures.js](src/disclosures.js). Only verified public operator details belong in [publication.js](src/publication.js). Never add secrets or payment credentials there.

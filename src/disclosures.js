@@ -1,0 +1,94 @@
+import { email, name } from './content.js';
+import { btn, glyph, kicker, link, mail, motif } from './layout.js';
+import { missingDetails } from './release.js';
+
+const escape = (text) =>
+  text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+const inbox = `<a class="address" href="mailto:${email}">${email}</a>`;
+
+export function legalRows(profile) {
+  const rows = [
+    ['Website operator', profile.legalName],
+    ['Legal form', profile.legalForm],
+    ['Jurisdiction', profile.jurisdiction],
+    ['Registered address', profile.address],
+    ['Represented by', profile.representative],
+    ['Registration', profile.registration],
+    ['Further disclosures', profile.additionalDisclosures],
+  ]
+    .filter(([, value]) => value)
+    .map(([title, value]) => [title, escape(value)]);
+  if (missingDetails(profile).length)
+    rows.unshift([
+      'Review copy',
+      'The operator details and privacy notice are awaiting verification. This draft is for internal review only.',
+    ]);
+  return [...rows, ['Contact', inbox, link('/privacy/', 'Read the privacy notice')]];
+}
+
+export function privacyRows(profile, payment) {
+  return [
+    ...(profile.controller ? [['Data controller', escape(profile.controller)]] : []),
+    [
+      'Browsing and hosting',
+      'We serve the site’s fonts, pictures and films directly. Our site code sets no cookies and uses no advertising or analytics trackers. Vercel hosts the site and may process your IP address, the requested URL, browser information and request time to deliver pages, diagnose errors and protect the service.',
+    ],
+    [
+      'Messages and external links',
+      'An email link opens your email app. If you send a message, the Foundation uses your address and the information you provide to respond through Gmail. Please leave out bank details, identity documents and sensitive details about children. X and YouTube receive your visit only when you follow a link to their sites. Their own privacy notices apply.',
+    ],
+    ...(profile.privacyTerms ? [['Purposes and legal bases', escape(profile.privacyTerms)]] : []),
+    ...(profile.retention ? [['Retention', escape(profile.retention)]] : []),
+    ...(profile.rightsAndTransfers
+      ? [['Your rights and international transfers', escape(profile.rightsAndTransfers)]]
+      : []),
+    [
+      'Images and permissions',
+      'The homepage artwork is an AI-generated illustration. The gallery and films come from the Foundation archive. Please ask permission before reproducing the Foundation’s name, marks, images, films or written material.',
+    ],
+    [
+      'Giving safely',
+      payment
+        ? 'Only the link on our giving page takes you to PayPal. PayPal processes your payment on its own website under its privacy terms. The recipient may receive your name, email and transaction details. We do not collect your card or bank details on this site.'
+        : 'Online donations are currently unavailable. This website does not load PayPal or collect payment details. Contact the Foundation directly to check any request for support.',
+      link('/donate/', 'Check donation availability'),
+    ],
+    [
+      'Questions and requests',
+      'To ask about information you have shared, request a correction or removal, or report a concern about an image, email the Foundation. Include the relevant page link if possible.',
+      link(mail('Privacy or image request'), 'Contact the Foundation'),
+    ],
+  ];
+}
+
+export function givingPage(payment) {
+  const instructions = payment
+    ? `
+    <h2>Check the recipient</h2>
+    <dl><dt>PayPal recipient</dt><dd>${escape(payment.displayName)}</dd>
+    <dt>Role</dt><dd>${escape(payment.capacity)}</dd></dl>
+    <p>PayPal will open in this tab. Choose your amount there. Check the recipient, currency, fees and whether the gift repeats before you confirm. Stop if the recipient differs from the name above.</p>
+    <a class="btn" rel="noreferrer" href="${payment.url}">Continue to PayPal ${glyph('up')}</a>`
+    : `
+    <h2>Online giving is on hold</h2>
+    <p>We’re verifying the account that will receive donations. There is no active PayPal recipient for this website yet.</p>
+    <p>Please wait for a confirmed payment link here. You can email us about ways to help in the meantime.</p>
+    ${btn(mail('Giving to ' + name), 'Ask about giving', '', 'up')}`;
+  return `<section class="wrap block giving">
+    <div>${kicker('Support our work')}<h1>Give with <em>care.</em></h1>
+    <p>Thank you for thinking of the children and families we serve. We want you to know who receives your gift before you give.</p>
+    ${link('/impact/', 'Impact and transparency')}</div>
+    <div class="recipient">${motif('heart')}${instructions}</div>
+    </section>
+    <section class="tint"><div class="wrap block giving-notes">
+      <h2>Before you give</h2>
+      <p>Keep payment details out of email. If you receive a payment request that you did not expect, check with us at ${inbox} before sending money.</p>
+      <p>We make no assurance that a gift qualifies for tax relief. Please check the rules that apply to you.</p>
+      ${link('/privacy/', 'Privacy and legal information')}
+    </div></section>`;
+}

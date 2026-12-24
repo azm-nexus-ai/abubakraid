@@ -1,0 +1,140 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { makePages } from '../src/pages.js';
+import { publication } from '../src/publication.js';
+import { missingDetails, productionOrigin, paymentTarget, releaseSettings } from '../src/release.js';
+import { layout } from '../src/layout.js';
+import { email } from '../src/content.js';
+
+const sha = 'a'.repeat(40);
+const env = {
+  VERCEL_ENV: 'production',
+  VERCEL_GIT_COMMIT_SHA: sha,
+  LEGAL_REVIEW_SHA: sha,
+  LAUNCH_APPROVED_SHA: sha,
+  SITE_URL: 'https://fixture.example.org.test',
+};
+const fixture = {
+  ...publication,
+  ...Object.fromEntries(missingDetails(publication).map((k) => [k, 'Test only'])),
+  paypal: null,
+};
+const button = {
+  buttonId: 'TEST000000000',
+  displayName: 'Sample <Name>',
+  capacity: 'Test collector & representative',
+  verified: true,
+};
+const config = JSON.parse(readFileSync('vercel.json', 'utf8'));
+
+test('Vercel uses a guarded static build with no Git auto-deployments', () => {
+  assert.equal(config.git.deploymentEnabled, false);
+  assert.equal(config.outputDirectory, 'dist');
+  assert.equal(config.buildCommand, 'npm run build:vercel');
+  const check = spawnSync(process.execPath, ['src/build.js', '--vercel'], { encoding: 'utf8', env: {} });
+  assert.notEqual(check.status, 0);
+  assert.match(check.stderr, /Release blocked/);
+  assert.match(check.stderr, /final launch approval/);
+});
+
+test('Neither approval is transferable across revisions, missing legal data fails closed', () => {
+  for (const key of ['LEGAL_REVIEW_SHA', 'LAUNCH_APPROVED_SHA', 'VERCEL_GIT_COMMIT_SHA', 'SITE_URL']) {
+    assert.throws(() => releaseSettings({ ...env, [key]: '' }, true, fixture), /Release blocked/);
+  }
+  for (const key of ['LEGAL_REVIEW_SHA', 'LAUNCH_APPROVED_SHA', 'VERCEL_GIT_COMMIT_SHA'])
+    assert.throws(
+      () => releaseSettings({ ...env, [key]: 'b'.repeat(40) }, true, fixture),
+      /Release blocked/,
+    );
+  assert.throws(
+    () => releaseSettings({ ...env, VERCEL_ENV: 'preview' }, false, fixture),
+    /production target/,
+  );
+  assert.throws(() => releaseSettings(env, true, { ...fixture, legalName: '' }), /legalName/);
+  assert.throws(() => releaseSettings(env, true, { ...fixture, privacyTerms: ' ' }), /privacyTerms/);
+  assert.throws(() => releaseSettings(env, true, fixture), /domain/);
+  assert.throws(
+    () => releaseSettings({ ...env, SITE_URL: 'https://example.org' }, true, fixture),
+    /domain/,
+  );
+});
+
+test('Canonical URLs reject invalid origins', () => {
+  assert.equal(productionOrigin('https://example.org/'), 'https://example.org');
+  for (const s of [
+    'http://example.org',
+    'https://example.org/path',
+    'https://x@example.org',
+    'https://example.org?x',
+    'https://example.org#hash',
+    'https://example.org:8080',
+    'https://localhost',
+    'https://example.org"',
+  ])
+    assert.throws(() => productionOrigin(s));
+});
+
+test('Checkout cannot be enabled by an email, URL, unverified recipient or unreviewed local build', () => {
+  assert.equal(paymentTarget(null), null);
+  for (const extra of [
+    { buttonId: 'info@example.org' },
+    { buttonId: 'https://example.org' },
+    { buttonId: 'ABC123' },
+    { buttonId: [] },
+    { capacity: '' },
+    { displayName: ' ' },
+    { verified: false },
+    { verified: 'true' },
+  ])
+    assert.throws(() => paymentTarget({ ...button, ...extra }), /PayPal/);
+  assert.equal(releaseSettings({}, false, { ...fixture, paypal: button }).payment, null);
+  for (const item of makePages()) {
+    const s = layout(item, '');
+    assert.doesNotMatch(s, /paypal\.com|@icloud\.com|hosted_button_id/i);
+    assert.ok(s.includes(email));
+    assert.ok(s.includes('href="/legal/"'));
+    assert.ok(s.includes('href="/privacy/"'));
+  }
+});
+
+test('Isolated hosted-button fixture names the recipient and role before leaving for PayPal', () => {
+  const ready = { ...env, SITE_URL: 'https://fixture.example.edu' };
+  const { payment } = releaseSettings(ready, true, { ...fixture, paypal: button });
+  const pages = makePages(payment, fixture);
+  assert.equal(pages.filter((p) => p.body.includes('paypal.com')).length, 1);
+  const html = pages.find((p) => p.route === '/donate/').body;
+  assert.ok(html.includes('Sample &lt;Name&gt;'));
+  assert.ok(html.includes('Test collector &amp; representative'));
+  assert.ok(html.indexOf('Sample') < html.indexOf('https://www.paypal.com'));
+  assert.match(
+    html,
+    /rel="noreferrer" href="https:\/\/www\.paypal\.com\/donate\/\?hosted_button_id=TEST000000000"/,
+  );
+  assert.doesNotMatch(html, /on hold|<form|<input|<script/);
+  assert.doesNotMatch(pages.find((p) => p.route === '/legal/').body, /Review copy/);
+  assert.match(pages.find((p) => p.route === '/privacy/').body, /PayPal processes/);
+});
+
+test('Robots, sitemap and canonical tags agree for every page and the error route', () => {
+  const origin = process.env.SITE_URL?.replace(/\/$/, '');
+  const robots = readFileSync('dist/robots.txt', 'utf8');
+  assert.equal(existsSync('dist/sitemap.xml'), Boolean(origin));
+  const map = origin ? readFileSync('dist/sitemap.xml', 'utf8') : '';
+  if (origin) assert.ok(robots.includes(origin + '/sitemap.xml'));
+  else assert.match(robots, /Disallow: \//);
+  const pages = makePages();
+  assert.equal((map.match(/<loc>/g) || []).length, origin ? pages.length - 1 : 0);
+  for (const p of pages) {
+    const output = readFileSync('dist' + p.route + (p.route.endsWith('/') ? 'index.html' : ''), 'utf8');
+    const indexable = Boolean(origin && p.route !== '/404.html');
+    assert.equal(output.includes('noindex,nofollow'), !indexable);
+    assert.equal(output.includes('rel="canonical"'), indexable);
+    assert.equal(map.includes('<loc>' + origin + p.route + '</loc>'), indexable);
+    if (indexable) {
+      assert.ok(output.includes('rel="canonical" href="' + origin + p.route + '"'));
+      assert.ok(output.includes('property="og:image" content="' + origin + '/share.jpg"'));
+    }
+  }
+});
