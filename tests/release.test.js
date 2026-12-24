@@ -99,7 +99,43 @@ test('Canonical URLs reject invalid origins', () => {
     assert.throws(() => productionOrigin(s));
 });
 
-test('Checkout cannot be enabled by an email, URL, unverified recipient or unreviewed local build', () => {
+test('The project production hostname still requires complete legal and launch approvals', () => {
+  const ready = { ...env, SITE_URL: 'https://abubakraid.vercel.app' };
+  assert.equal(releaseSettings(ready, true, fixture).origin, ready.SITE_URL);
+  assert.throws(() => releaseSettings(ready, true, { ...fixture, representative: '' }), /representative/);
+  assert.throws(() => releaseSettings({ ...ready, LEGAL_REVIEW_SHA: '' }, true, fixture), /legal review/);
+  assert.throws(
+    () => releaseSettings({ ...ready, LAUNCH_APPROVED_SHA: '' }, true, fixture),
+    /launch approval/,
+  );
+  assert.throws(
+    () => releaseSettings({ ...ready, SITE_URL: 'https://other.vercel.app' }, true, fixture),
+    /domain/,
+  );
+});
+
+test('An address alone never enables PayPal and review builds never disclose it', () => {
+  const address = 'sample+giving@example.org';
+  const ready = { ...env, SITE_URL: 'https://abubakraid.vercel.app', PAYPAL_RECIPIENT_EMAIL: address };
+  const paypal = { method: 'email', verified: true, displayName: 'Sample', capacity: 'Test collector' };
+  const details = { ...fixture, paypal };
+  assert.equal(releaseSettings(ready, true, fixture).payment, null);
+  assert.equal(releaseSettings({ PAYPAL_RECIPIENT_EMAIL: address }, false, details).payment, null);
+  assert.throws(() => paymentTarget({ ...paypal, verified: false }, address), /PayPal/);
+  assert.throws(() => paymentTarget({ ...paypal, buttonId: button.buttonId }, address), /PayPal/);
+  for (const invalid of [undefined, '', 'x@example.org&currency=USD', 'hello', 'a@b.c/d', 'x@y.test\n']) {
+    assert.throws(() => paymentTarget(paypal, invalid), /PayPal/);
+  }
+  const { payment } = releaseSettings(ready, true, details);
+  const url = new URL(payment.url);
+  assert.equal(url.origin + url.pathname, 'https://www.paypal.com/donate/');
+  assert.deepEqual([...url.searchParams], [['business', address]]);
+  const html = makePages(payment, details).find((p) => p.route === '/donate/').body;
+  assert.ok(html.includes('Test collector'));
+  assert.ok(html.includes(address) && html.indexOf(address) < html.indexOf(payment.url));
+});
+
+test('Checkout cannot be enabled by an email alone, URL, unverified recipient or unreviewed local build', () => {
   assert.equal(paymentTarget(null), null);
   for (const extra of [
     { buttonId: 'info@example.org' },

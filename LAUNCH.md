@@ -6,10 +6,10 @@
 
 | Thema | Benötigt |
 | --- | --- |
-| Spaceship | Exakten Domainnamen und gewünschte Hauptadresse mit oder ohne www bestätigen. DNS-Änderungen später im autorisierten Konto durchführen oder delegierten Zugriff für diese Domain bereitstellen. |
+| Spaceship, später möglich | Für die eigene Domain den exakten Domainnamen und gewünschte Hauptadresse mit oder ohne www bestätigen. DNS-Änderungen später im autorisierten Konto durchführen oder delegierten Zugriff für diese Domain bereitstellen. |
 | Betreiber | Rechtlicher Name, Rechtsform, Sitzland, vollständige zustellfähige Anschrift und vertretungsberechtigte Person. Register, Nummer, Aufsicht, weitere Kontaktdaten und sonstige Pflichtangaben soweit einschlägig. |
 | Datenschutz | Verantwortliche Stelle, Zielmärkte, zuständige Kontaktstelle, tatsächliche Aufbewahrung und Löschung von Anfragen sowie etwaige weitere Dienstleister bestätigen. |
-| PayPal, optional | Kontoland und Kontotyp, verifizierter Empfängername, Nachweis der Berechtigung zur Sammlung für die Foundation und ein von PayPal erzeugter Spendenbutton. Alternativ bis zum offiziellen Konto deaktiviert lassen. |
+| PayPal, optional | Kontoland und Kontotyp, verifizierter Empfängername, Nachweis der Berechtigung zur Sammlung für die Foundation und Bestätigung der angezeigten Zahlungsadresse oder eine geprüfte PayPal-Button-ID. Alternativ bis zum offiziellen Konto deaktiviert lassen. |
 | Freigabe | Geprüfte Rechtstexte für den endgültigen Stand. Anschließend Sadiqs ausdrückliches Ja zur Veröffentlichung dieses Standes. |
 
 Keine Passwörter, Kontozugangsdaten, Zahlungsdaten, Identitätsdokumente oder privaten Schlüssel in das Repository oder den Chat übernehmen.
@@ -29,11 +29,16 @@ Die vorläufige Adresse allein belegt weder Kontoinhaberschaft noch Empfangsbere
 
 Vor Aktivierung im Konto Empfangsfähigkeit für Spenden im Kontoland, etwaige Einschränkungen, Kontoinhaber und Bevollmächtigung prüfen. Bei Sammlung über Dritte deren Funktion, Weiterleitung, Abrechnung, Gebühren und Erstattungen verbindlich klären und transparent darstellen. Bei Unklarheit auf das offizielle Konto warten.
 
-Für die umgesetzte Variante einen [von PayPal gehosteten Spendenbutton](https://developer.paypal.com/sdk/donate/) verwenden. Das geprüfte Objekt enthält `buttonId` mit der öffentlichen 13-stelligen Kennung, `displayName` mit dem exakten PayPal-Empfängernamen und `capacity` mit der Rolle und dem Zahlungsweg. Erst nach Abgleich der PayPal-Ansicht und Berechtigung `verified` auf `true` setzen. Die Konfiguration akzeptiert keine freie Ziel-URL. Die Website bietet keine Zahlungsbestätigung und verspricht keine Steuervergünstigung.
+Zwei Zahlungswege sind vorbereitet. Für beide zuerst den Empfängernamen in `displayName` und die tatsächliche Rolle samt Zahlungsweg in `capacity` festhalten. Erst nach Abgleich der PayPal-Ansicht und Berechtigung `verified` auf `true` setzen.
 
-Empfängername, Währung, Gebühren, mögliche Wiederholung und Abbruch in der PayPal-Testumgebung prüfen. Für den echten Button vor Freischaltung die Empfängeranzeige direkt bei PayPal abgleichen. Keine echte Zahlung für einen Funktionstest auslösen. Bei Empfängeränderungen den Button deaktivieren und erneut verifizieren.
+- Für den vorläufigen E-Mail-Weg die PayPal-Adresse und die Erlaubnis zur öffentlichen Anzeige bestätigen. Im freigegebenen Objekt `method` auf `email` setzen und `buttonId` weglassen. Die Adresse ausschließlich für die Produktion als `PAYPAL_RECIPIENT_EMAIL` bereitstellen. Sie wird beim freigegebenen Build auf der Spendenseite und im PayPal-Link öffentlich sichtbar. Ohne die geprüfte Konfiguration bleibt der Link deaktiviert.
+- Alternativ einen [von PayPal gehosteten Spendenbutton](https://developer.paypal.com/sdk/donate/) verwenden. Dafür das Feld `method` weglassen und die öffentliche 13-stellige Kennung in `buttonId` eintragen.
+
+Die Website akzeptiert keine freie Zahlungs-URL und verspricht keine Steuervergünstigung. Empfängername, Währung, Gebühren, mögliche Wiederholung und Abbruch in der PayPal-Testumgebung prüfen. Vor Freischaltung die Empfängeranzeige direkt bei PayPal abgleichen. Keine echte Zahlung für einen Funktionstest auslösen. Bei Empfängeränderungen den Link deaktivieren und erneut verifizieren.
 
 ## Vercel und Spaceship
+
+Für einen vorläufigen Start ist die bestätigte Projektadresse `https://abubakraid.vercel.app` als `SITE_URL` zulässig. Die Prüfung der Pflichtangaben und die abschließende Launch-Freigabe gelten dort ebenfalls. Andere Vercel-Vorschauadressen sind ausgeschlossen. Die nachfolgenden DNS-Schritte ab Punkt 2 können bis zur Einrichtung der eigenen Domain warten.
 
 1. Das bestehende Vercel-Projekt `abubakraid` verwenden. Framework Other, Node 24, Root im Repository-Stamm. Die versionierte [Vercel-Konfiguration](vercel.json) setzt `npm ci --ignore-scripts --omit=dev`, `npm run build:vercel` und `dist`. In `public/` liegen nur statische Ressourcen. Die erzeugten HTML-Seiten liegen in `dist/`. Vor einer manuellen Vorschau von `launch/vercel-readiness` den Anmeldeschutz von Vercel prüfen. Der Preview-Build enthält weder Zahlungslink noch Sitemap. Keine Vorschau auf eine Produktionsdomain legen. Vor dem Launch sicherstellen, dass der Produktionszweig die geprüfte Build-Konfiguration enthält.
 2. Vom Betreiber bestätigte Domain und www-Variante im Projekt vorsehen. Bestehende DNS-Zone sichern. Prüfen, welche Nameserver autoritativ sind. Bei externer DNS-Verwaltung die Einträge dort setzen. Keine Änderung der Nameserver oder Übertragung der Domain erforderlich.

@@ -71,6 +71,7 @@ export function givingPage(payment) {
     ? `
     <h2>Check the recipient</h2>
     <dl><dt>PayPal recipient</dt><dd>${escape(payment.displayName)}</dd>
+    ${payment.email ? `<dt>PayPal address</dt><dd>${escape(payment.email)}</dd>` : ''}
     <dt>Role</dt><dd>${escape(payment.capacity)}</dd></dl>
     <p>PayPal will open in this tab. Choose your amount there. Check the recipient, currency, fees and whether the gift repeats before you confirm. Stop if the recipient differs from the name above.</p>
     <a class="btn" rel="noreferrer" href="${payment.url}">Continue to PayPal ${glyph('up')}</a>`

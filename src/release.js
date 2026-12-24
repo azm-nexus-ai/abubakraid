@@ -28,25 +28,45 @@ export function productionOrigin(value) {
   return origin;
 }
 
-export function paymentTarget(config) {
+export function paymentTarget(config, recipientEmail) {
   if (config === null) return null;
   if (
     !config ||
-    !/^[A-Z0-9]{13}$/.test(config.buttonId || '') ||
-    typeof config.buttonId !== 'string' ||
     config.verified !== true ||
     typeof config.displayName !== 'string' ||
     !config.displayName.trim() ||
     typeof config.capacity !== 'string' ||
     !config.capacity.trim()
   ) {
-    throw new Error('PayPal requires a verified hosted button, recipient and collection authority.');
+    throw new Error('PayPal requires a verified recipient and collection authority.');
   }
-  return {
-    displayName: config.displayName,
-    capacity: config.capacity,
-    url: `https://www.paypal.com/donate/?hosted_button_id=${config.buttonId}`,
-  };
+  const target = new URL('https://www.paypal.com/donate/');
+  const recipient = { displayName: config.displayName, capacity: config.capacity };
+  if (config.method === 'email') {
+    // This address will be public on the donation page and in the PayPal link.
+    if (
+      config.buttonId !== undefined ||
+      typeof recipientEmail !== 'string' ||
+      recipientEmail.length > 254 ||
+      recipientEmail.split('@')[0].length > 64 ||
+      !/^[a-z0-9_+-]+(?:\.[a-z0-9_+-]+)*@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(
+        recipientEmail,
+      )
+    ) {
+      throw new Error('PayPal requires one confirmed payment address.');
+    }
+    target.searchParams.set('business', recipientEmail);
+    recipient.email = recipientEmail;
+  } else if (
+    config.method === undefined &&
+    typeof config.buttonId === 'string' &&
+    /^[A-Z0-9]{13}$/.test(config.buttonId)
+  ) {
+    target.searchParams.set('hosted_button_id', config.buttonId);
+  } else {
+    throw new Error('Unsupported PayPal recipient configuration.');
+  }
+  return { ...recipient, url: target.href };
 }
 
 export function releaseSettings(env, hosted, data = publication) {
@@ -74,11 +94,12 @@ export function releaseSettings(env, hosted, data = publication) {
     if (blockers.length) throw new Error('Release blocked. Missing ' + blockers.join(', '));
     const origin = productionOrigin(env.SITE_URL);
     if (
-      /\.(?:vercel\.app|test|invalid|example|localhost|local)$/.test(origin) ||
+      (origin.endsWith('.vercel.app') && origin !== 'https://abubakraid.vercel.app') ||
+      /\.(?:test|invalid|example|localhost|local)$/.test(origin) ||
       /\/\/(?:.*\.)?example\.(?:org|net|com)$/.test(origin)
     )
       throw new Error('A confirmed Foundation domain is required.');
-    return { origin, payment: paymentTarget(data.paypal) };
+    return { origin, payment: paymentTarget(data.paypal, env.PAYPAL_RECIPIENT_EMAIL) };
   }
   // Local builds never provide a live payment link or grant publication rights.
   return { origin: env.SITE_URL ? productionOrigin(env.SITE_URL) : '', payment: null };
