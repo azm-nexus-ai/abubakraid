@@ -84,9 +84,12 @@ export function givingPage(payment, profile) {
   const instructions = payment
     ? `
     <h2>Check the recipient</h2>
+    ${payment.transfer ? `<p>Your payment goes first to the account holder below, who collects on behalf of ${escape(profile.legalName)}.</p>` : ''}
     <dl><dt>PayPal recipient</dt><dd>${escape(payment.displayName)}</dd>
+    <dt>Account country</dt><dd>${escape(payment.accountCountry)}</dd>
     ${payment.email ? `<dt>PayPal address</dt><dd>${escape(payment.email)}</dd>` : ''}
     <dt>Role</dt><dd>${escape(payment.capacity)}</dd></dl>
+    ${payment.transfer ? `<h3>How funds reach the Foundation</h3><p>${escape(payment.transfer)}</p>` : ''}
     <p>PayPal will open in this tab. Choose your amount there. Check the recipient, currency, fees and whether the gift repeats before you confirm. Stop if the recipient differs from the name above.</p>
     <a class="btn" rel="noreferrer" href="${payment.url}">Continue to PayPal ${glyph('up')}</a>`
     : `

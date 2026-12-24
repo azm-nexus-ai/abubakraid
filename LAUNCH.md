@@ -9,7 +9,7 @@
 | Spaceship, später möglich | Für die eigene Domain den exakten Domainnamen und gewünschte Hauptadresse mit oder ohne www bestätigen. DNS-Änderungen später im autorisierten Konto durchführen oder delegierten Zugriff für diese Domain bereitstellen. |
 | Betreiber | Vollständige zustellfähige Anschrift und Namen der vertretungsberechtigten Person bestätigen. Für die Registerangaben die endgültige Nummer und den genauen Wortlaut der Rechtsform aus der Urkunde oder einem aktuellen Auszug der Corporate Affairs Commission abgleichen. Die Vorgangsreferenz aus der Übersicht ist kein Nachweis der endgültigen Registernummer. |
 | Datenschutz | Verantwortliche Stelle, Zielmärkte, zuständige Kontaktstelle, tatsächliche Aufbewahrung und Löschung von Anfragen sowie etwaige weitere Dienstleister bestätigen. |
-| PayPal, optional | Kontoland und Kontotyp, verifizierter Empfängername, Nachweis der Berechtigung zur Sammlung für die Foundation und Bestätigung der angezeigten Zahlungsadresse oder eine geprüfte PayPal-Button-ID. Alternativ bis zum offiziellen Konto deaktiviert lassen. |
+| PayPal, optional | Kontotyp und tatsächliche Empfängeranzeige in PayPal prüfen. Erlaubnis von PayPal für diese Sammlung, Vollmacht der Foundation und Abwicklung der Weiterleitung einschließlich Gebühren und Erstattungen klären. Alternativ bis zum offiziellen Konto deaktiviert lassen. |
 | Freigabe | Geprüfte Rechtstexte für den endgültigen Stand. Anschließend Sadiqs ausdrückliches Ja zur Veröffentlichung dieses Standes. |
 
 Keine Passwörter, Kontozugangsdaten, Zahlungsdaten, Identitätsdokumente oder privaten Schlüssel in das Repository oder den Chat übernehmen.
@@ -27,11 +27,18 @@ Die Sprache des Auftrags und der Ort eines Projekts bestimmen für sich genommen
 
 ## PayPal
 
-Die vorläufige Adresse allein belegt weder Kontoinhaberschaft noch Empfangsberechtigung. Derzeit ist `publication.paypal` auf `null` gesetzt. Die lokale Website zeigt eine Kontaktmöglichkeit und lädt keinen PayPal-Code. Ein Launch ohne Onlinezahlungen bleibt möglich.
+Ein angegebener Kontoinhaber und eine E-Mail-Adresse allein belegen keine Empfangsberechtigung. Derzeit ist `publication.paypal` auf `null` gesetzt. Die lokale Website zeigt eine Kontaktmöglichkeit und lädt keinen PayPal-Code. Ein Launch ohne Onlinezahlungen bleibt möglich.
 
 Vor Aktivierung im Konto Empfangsfähigkeit für Spenden im Kontoland, etwaige Einschränkungen, Kontoinhaber und Bevollmächtigung prüfen. Bei Sammlung über Dritte deren Funktion, Weiterleitung, Abrechnung, Gebühren und Erstattungen verbindlich klären und transparent darstellen. Bei Unklarheit auf das offizielle Konto warten.
 
-Zwei Zahlungswege sind vorbereitet. Für beide zuerst den Empfängernamen in `displayName` und die tatsächliche Rolle samt Zahlungsweg in `capacity` festhalten. Erst nach Abgleich der PayPal-Ansicht und Berechtigung `verified` auf `true` setzen.
+Die [deutsche PayPal-Nutzungsrichtlinie](https://www.paypal.com/de/legalhub/paypal/acceptableuse-full?locale.x=de_DE) führt das Sammeln von Spenden als gemeinnützige und nicht gewinnorientierte Organisation unter den genehmigungspflichtigen Aktivitäten in Abschnitt 2. Bei einem Konto einer anderen Person die Zulässigkeit der konkreten Konstellation einschließlich Weiterleitung an die nigerianische Organisation mit PayPal klären. Die allgemeine Möglichkeit, Zahlungen zu empfangen, genügt dafür nicht.
+
+In `publication.paypal` für das zugelassene Konto das Land als `accountCountry` und die tatsächliche Rolle als `capacity` in englischer Sprache angeben. `verified` erst nach Prüfung der Identität, Empfangsberechtigung und Anzeige im Checkout auf `true` setzen. `paypalCleared` erst nach Klärung der PayPal-Bedingungen und aller erforderlichen Genehmigungen auf `true` setzen. Diese Felder dokumentieren die manuelle Prüfung. Der Build hat keinen Zugriff auf das PayPal-Konto.
+
+- Bei direkter Zahlung an die Foundation `recipientType` auf `foundation` setzen und den bestätigten öffentlichen Kontonamen in `displayName` eintragen.
+- Bei Zahlung über eine beauftragte Person `recipientType` auf `collector` setzen, `displayName` weglassen und den überprüften Namen nur in der Produktionsumgebung als `PAYPAL_RECIPIENT_NAME` hinterlegen. In `transfer` beschreiben, wie und wann die Spenden an die Foundation gelangen, welche Kosten entstehen und wie Erstattungen funktionieren. Diese Angaben sowie der Name werden vor dem Wechsel zu PayPal angezeigt. Die Zustimmung zur Veröffentlichung und die Datenschutzhinweise prüfen.
+
+Für beide Empfängerarten gibt es zwei technische Wege.
 
 - Für den vorläufigen E-Mail-Weg die PayPal-Adresse und die Erlaubnis zur öffentlichen Anzeige bestätigen. Im freigegebenen Objekt `method` auf `email` setzen und `buttonId` weglassen. Die Adresse ausschließlich für die Produktion als `PAYPAL_RECIPIENT_EMAIL` bereitstellen. Sie wird beim freigegebenen Build auf der Spendenseite und im PayPal-Link öffentlich sichtbar. Ohne die geprüfte Konfiguration bleibt der Link deaktiviert.
 - Alternativ einen [von PayPal gehosteten Spendenbutton](https://developer.paypal.com/sdk/donate/) verwenden. Dafür das Feld `method` weglassen und die öffentliche 13-stellige Kennung in `buttonId` eintragen.

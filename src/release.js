@@ -28,20 +28,31 @@ export function productionOrigin(value) {
   return origin;
 }
 
-export function paymentTarget(config, recipientEmail) {
+const hasText = (value) => typeof value === 'string' && value.trim().length > 0;
+
+export function paymentTarget(config, recipientEmail, recipientName) {
   if (config === null) return null;
+  const collector = config?.recipientType === 'collector';
+  const name = collector ? recipientName : config?.displayName;
   if (
     !config ||
     config.verified !== true ||
-    typeof config.displayName !== 'string' ||
-    !config.displayName.trim() ||
-    typeof config.capacity !== 'string' ||
-    !config.capacity.trim()
+    config.paypalCleared !== true ||
+    (!collector && config.recipientType !== 'foundation') ||
+    !hasText(name) ||
+    !hasText(config.accountCountry) ||
+    !hasText(config.capacity) ||
+    (collector && (!hasText(config.transfer) || config.displayName !== undefined))
   ) {
-    throw new Error('PayPal requires a verified recipient and collection authority.');
+    throw new Error('PayPal requires confirmed eligibility, recipient details and collection authority.');
   }
   const target = new URL('https://www.paypal.com/donate/');
-  const recipient = { displayName: config.displayName, capacity: config.capacity };
+  const recipient = {
+    displayName: name.trim(),
+    accountCountry: config.accountCountry,
+    capacity: config.capacity,
+    ...(collector && { transfer: config.transfer }),
+  };
   if (config.method === 'email') {
     // This address will be public on the donation page and in the PayPal link.
     if (
@@ -99,7 +110,10 @@ export function releaseSettings(env, hosted, data = publication) {
       /\/\/(?:.*\.)?example\.(?:org|net|com)$/.test(origin)
     )
       throw new Error('A confirmed Foundation domain is required.');
-    return { origin, payment: paymentTarget(data.paypal, env.PAYPAL_RECIPIENT_EMAIL) };
+    return {
+      origin,
+      payment: paymentTarget(data.paypal, env.PAYPAL_RECIPIENT_EMAIL, env.PAYPAL_RECIPIENT_NAME),
+    };
   }
   // Local builds never provide a live payment link or grant publication rights.
   return { origin: env.SITE_URL ? productionOrigin(env.SITE_URL) : '', payment: null };

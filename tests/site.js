@@ -7,6 +7,7 @@ const pages = makePages();
 import { server } from '../src/serve.js';
 import { programmes, social, email } from '../src/content.js';
 import { layout } from '../src/layout.js';
+import { paymentTarget } from '../src/release.js';
 
 const executablePath =
   process.env.CHROMIUM || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined);
@@ -160,6 +161,40 @@ try {
   await page.locator('footer [href="/legal/"]').click();
   assert.equal(await page.locator('.address').textContent(), email);
   assert.equal((await context.cookies()).length, 0);
+  // Only this test tab sees the simulated collector. No checkout request is sent.
+  const payment = paymentTarget(
+    {
+      method: 'email',
+      recipientType: 'collector',
+      accountCountry: 'Germany',
+      capacity: 'Test collector',
+      transfer: 'Example transfer and fee information for layout testing.',
+      verified: true,
+      paypalCleared: true,
+    },
+    'test.with.a.long.address@example.org',
+    'Example Account Holder',
+  );
+  const donation = makePages(payment).find((item) => item.route === '/donate/');
+  await page.route(
+    baseURL + '/donate/',
+    async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({ response, body: layout(donation, '') });
+    },
+    { times: 1 },
+  );
+  await page.goto('/donate/');
+  await page.evaluate(() => document.fonts.ready);
+  const checkout = page.getByRole('link', { name: 'Continue to PayPal' });
+  assert.equal(await checkout.getAttribute('href'), payment.url);
+  for (const width of [320, 1440]) {
+    await page.setViewportSize({ width, height: 820 });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    const terms = await page.getByText(payment.transfer).boundingBox();
+    assert.ok(terms.y + terms.height <= (await checkout.boundingBox()).y);
+    await scan('simulated collector ' + width);
+  }
   await page.setViewportSize({ width: 375, height: 820 });
   await page.goto('/');
   await page.locator('.toggle').click();

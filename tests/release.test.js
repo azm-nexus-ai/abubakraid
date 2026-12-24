@@ -23,9 +23,21 @@ const fixture = {
 };
 const button = {
   buttonId: 'TEST000000000',
+  recipientType: 'foundation',
+  accountCountry: 'Nigeria',
   displayName: 'Sample <Name>',
-  capacity: 'Test collector & representative',
+  capacity: 'Test foundation & operator',
   verified: true,
+  paypalCleared: true,
+};
+const collector = {
+  method: 'email',
+  recipientType: 'collector',
+  accountCountry: 'Germany',
+  capacity: 'Test collector',
+  transfer: 'Test transfer & reporting details.',
+  verified: true,
+  paypalCleared: true,
 };
 const config = JSON.parse(readFileSync('vercel.json', 'utf8'));
 
@@ -65,7 +77,11 @@ test('Only the project review branch builds an unindexed preview with payments o
     VERCEL_GIT_COMMIT_SHA: sha,
     SITE_URL: 'https://example.org',
   };
-  const result = releaseSettings(preview, true, { ...fixture, paypal: button });
+  const result = releaseSettings(
+    { ...preview, PAYPAL_RECIPIENT_NAME: 'Test Name', PAYPAL_RECIPIENT_EMAIL: 'sample@example.org' },
+    true,
+    { ...fixture, paypal: collector },
+  );
   assert.deepEqual(result, { origin: '', payment: null });
   assert.match(layout(makePages(result.payment)[0], result.origin), /noindex,nofollow/);
   for (const change of [
@@ -133,23 +149,62 @@ test('The project production hostname still requires complete legal and launch a
 
 test('An address alone never enables PayPal and review builds never disclose it', () => {
   const address = 'sample+giving@example.org';
-  const ready = { ...env, SITE_URL: 'https://abubakraid.vercel.app', PAYPAL_RECIPIENT_EMAIL: address };
-  const paypal = { method: 'email', verified: true, displayName: 'Sample', capacity: 'Test collector' };
-  const details = { ...fixture, paypal };
+  const name = 'Sample <Person>';
+  const ready = {
+    ...env,
+    SITE_URL: 'https://abubakraid.vercel.app',
+    PAYPAL_RECIPIENT_EMAIL: address,
+    PAYPAL_RECIPIENT_NAME: name,
+  };
+  const details = { ...fixture, paypal: collector };
   assert.equal(releaseSettings(ready, true, fixture).payment, null);
-  assert.equal(releaseSettings({ PAYPAL_RECIPIENT_EMAIL: address }, false, details).payment, null);
-  assert.throws(() => paymentTarget({ ...paypal, verified: false }, address), /PayPal/);
-  assert.throws(() => paymentTarget({ ...paypal, buttonId: button.buttonId }, address), /PayPal/);
+  assert.equal(
+    releaseSettings({ PAYPAL_RECIPIENT_EMAIL: address, PAYPAL_RECIPIENT_NAME: name }, false, details)
+      .payment,
+    null,
+  );
+  assert.throws(
+    () => paymentTarget({ ...collector, buttonId: button.buttonId }, address, name),
+    /PayPal/,
+  );
   for (const invalid of [undefined, '', 'x@example.org&currency=USD', 'hello', 'a@b.c/d', 'x@y.test\n']) {
-    assert.throws(() => paymentTarget(paypal, invalid), /PayPal/);
+    assert.throws(() => paymentTarget(collector, invalid, name), /PayPal/);
   }
   const { payment } = releaseSettings(ready, true, details);
   const url = new URL(payment.url);
   assert.equal(url.origin + url.pathname, 'https://www.paypal.com/donate/');
   assert.deepEqual([...url.searchParams], [['business', address]]);
   const html = makePages(payment, details).find((p) => p.route === '/donate/').body;
-  assert.ok(html.includes('Test collector'));
-  assert.ok(html.includes(address) && html.indexOf(address) < html.indexOf(payment.url));
+  assert.ok(html.includes(payment.url));
+  const disclosure = html.slice(0, html.indexOf(payment.url));
+  for (const value of [
+    'Sample &lt;Person&gt;',
+    'Germany',
+    address,
+    'Test collector',
+    'Test transfer &amp; reporting details.',
+    'on behalf of Abu Bakr Legacy Foundation',
+  ]) {
+    assert.ok(disclosure.includes(value));
+  }
+});
+
+test('A third-party collection needs a named account holder, authority, PayPal clearance and transfer terms', () => {
+  const email = 'sample@example.org';
+  for (const value of [undefined, ' ', false]) {
+    assert.throws(() => paymentTarget(collector, email, value), /PayPal/);
+  }
+  for (const extra of [
+    { verified: false },
+    { paypalCleared: false },
+    { paypalCleared: 'true' },
+    { transfer: ' ' },
+    { accountCountry: '' },
+    { recipientType: 'unknown' },
+    { displayName: 'Conflicting name' },
+  ]) {
+    assert.throws(() => paymentTarget({ ...collector, ...extra }, email, 'Test Name'), /PayPal/);
+  }
 });
 
 test('Checkout cannot be enabled by an email alone, URL, unverified recipient or unreviewed local build', () => {
@@ -163,6 +218,8 @@ test('Checkout cannot be enabled by an email alone, URL, unverified recipient or
     { displayName: ' ' },
     { verified: false },
     { verified: 'true' },
+    { paypalCleared: false },
+    { recipientType: undefined },
   ])
     assert.throws(() => paymentTarget({ ...button, ...extra }), /PayPal/);
   assert.equal(releaseSettings({}, false, { ...fixture, paypal: button }).payment, null);
@@ -182,7 +239,8 @@ test('Isolated hosted-button fixture names the recipient and role before leaving
   assert.equal(pages.filter((p) => p.body.includes('paypal.com')).length, 1);
   const html = pages.find((p) => p.route === '/donate/').body;
   assert.ok(html.includes('Sample &lt;Name&gt;'));
-  assert.ok(html.includes('Test collector &amp; representative'));
+  assert.ok(html.includes('Test foundation &amp; operator'));
+  assert.doesNotMatch(html, /goes first to|How funds reach/);
   assert.ok(html.indexOf('Sample') < html.indexOf('https://www.paypal.com'));
   assert.match(
     html,
