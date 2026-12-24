@@ -78,7 +78,13 @@ try {
     assert.equal(production.includes('rel="canonical"'), route !== '/404.html');
     for (const url of await page.locator('a').evaluateAll((as) => as.map((a) => a.href))) {
       if (url.startsWith(baseURL + '/')) targets.add(url.slice(baseURL.length));
-      else assert.ok(url.startsWith('mailto:' + email) || schema.sameAs.includes(url), url);
+      else
+        assert.ok(
+          url.startsWith('mailto:' + email) ||
+            schema.sameAs.includes(url) ||
+            (route === '/privacy/' && url === 'https://ndpc.gov.ng/contact/'),
+          url,
+        );
     }
     for (const id of await page.locator('[id]').evaluateAll((els) => els.map((el) => el.id)))
       fragments.add(route + '#' + id);

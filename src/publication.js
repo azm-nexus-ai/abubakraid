@@ -3,7 +3,7 @@
 export const publication = {
   legalName: '',
   legalForm: '',
-  jurisdiction: '',
+  jurisdiction: 'Nigeria',
   address: '',
   representative: '',
   registration: '',

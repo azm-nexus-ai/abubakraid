@@ -44,6 +44,11 @@ export function privacyRows(profile, payment) {
     ],
     ...(profile.privacyTerms ? [['Purposes and legal bases', escape(profile.privacyTerms)]] : []),
     ...(profile.retention ? [['Retention', escape(profile.retention)]] : []),
+    [
+      'Your privacy rights',
+      'Under the Nigeria Data Protection Act 2023, you can ask whether we hold personal information about you and request a copy. Depending on the circumstances, you can ask us to correct, erase, restrict or transfer your data or object to how we use it. If we rely on consent, you can withdraw it at any time. This website does not profile visitors or make automated decisions about eligibility for aid.',
+      link(mail('Personal data request'), 'Make a privacy request'),
+    ],
     ...(profile.rightsAndTransfers
       ? [['Your rights and international transfers', escape(profile.rightsAndTransfers)]]
       : []),
@@ -62,6 +67,11 @@ export function privacyRows(profile, payment) {
       'Questions and requests',
       'To ask about information you have shared, request a correction or removal, or report a concern about an image, email the Foundation. Include the relevant page link if possible.',
       link(mail('Privacy or image request'), 'Contact the Foundation'),
+    ],
+    [
+      'Privacy complaints',
+      'You can raise a concern with us by email. You also have the right to lodge a complaint with the Nigeria Data Protection Commission.',
+      link('https://ndpc.gov.ng/contact/', 'Contact the Commission'),
     ],
   ];
 }
