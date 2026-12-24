@@ -1,0 +1,36 @@
+:root {
+  --color-forest: #194932;
+  --color-canopy: #0C3528;
+  --color-ochre: #BF9142;
+  --color-paper: #FCF9F0;
+  --color-sunlight: #F5C568;
+  --color-bronze: #825A1A;
+  --color-ink: #122E24;
+  --color-white: #FFFFFF;
+  --color-sage: #E8EFE5;
+  --type-display: Newsreader;
+  --type-body: DM Sans;
+  --type-heading-weight: 450;
+  --type-body-weight: 400;
+  --type-button-weight: 650;
+  --type-tracking: 0.14em;
+  --spacing-1: 4px;
+  --spacing-2: 8px;
+  --spacing-3: 12px;
+  --spacing-4: 16px;
+  --spacing-5: 20px;
+  --spacing-6: 24px;
+  --spacing-8: 32px;
+  --spacing-10: 40px;
+  --spacing-12: 48px;
+  --spacing-16: 64px;
+  --spacing-20: 80px;
+  --spacing-24: 96px;
+  --radius-control: 100px;
+  --radius-image: 18px;
+  --motion-quick: 180ms;
+  --motion-slow: 460ms;
+  --motion-ease: cubic-bezier(.2,.7,.25,1);
+  --layout-max: 1360px;
+  --layout-gutter: 6vw;
+}
