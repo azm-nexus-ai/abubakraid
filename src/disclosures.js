@@ -20,9 +20,14 @@ export function legalRows(profile, review) {
     ['Website operator', profile.legalName],
     ['Legal form', profile.legalForm],
     ['Jurisdiction', profile.jurisdiction],
-    profile.address ? ['Registered address', profile.address] : ['Provisional address', review?.location],
-    profile.representative ? ['Represented by', profile.representative] : ['Chairman', review?.chairman],
-    ['Registration', profile.registration],
+    [
+      'Registration',
+      `Corporate Affairs Commission (CAC)\nIT number ${profile.registration}\nRegistered on ${profile.registrationDate}`,
+    ],
+    ['Registered address', profile.address || review?.registeredAddress],
+    profile.representative
+      ? ['Represented by', profile.representative]
+      : ['Chairman and trustee', review?.chairman],
     ['Further disclosures', profile.additionalDisclosures],
   ]
     .filter(([, value]) => value)
@@ -30,9 +35,7 @@ export function legalRows(profile, review) {
   if (review || missingDetails(profile).length)
     rows.unshift([
       'Review copy',
-      review?.location && !profile.address
-        ? 'The address below is provisional. We are checking the registered address and privacy notice before publication.'
-        : 'The operator details and privacy notice are awaiting verification. This draft is for internal review only.',
+      'This draft is for internal review. The legal and privacy notices are awaiting final approval.',
     ]);
   return [...rows, ['Contact', inbox, link('/privacy/', 'Read the privacy notice')]];
 }

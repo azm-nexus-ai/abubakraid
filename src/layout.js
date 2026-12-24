@@ -72,7 +72,7 @@ const footer = `<footer><div class="wrap">
     <div><h2>Explore</h2><a href="/news/">News and updates</a><a href="/gallery/">Gallery</a><a href="/get-involved/">Get involved</a><a href="/donate/">Donations</a><a href="/contact/">Contact</a></div>
     <div><h2>Stay connected</h2><a href="mailto:${email}">${email}</a><div class="channels">${channels}</div></div>
   </div>
-  <div class="legal"><span>© ${name}</span><div><a href="/legal/">Legal notice</a><a href="/privacy/">Privacy and legal information</a></div></div>
+  <div class="legal"><span>© ${publication.legalName} · CAC IT ${publication.registration}</span><div><a href="/legal/">Legal notice</a><a href="/privacy/">Privacy and legal information</a></div></div>
   </div></footer>`;
 export const invitation = `<aside class="join"><div class="wrap"><div>${kicker('Get involved')}<h2>Make time for <em>others.</em></h2></div>${btn('/get-involved/', 'Ways to help', 'gold')}</div></aside>`;
 export const lead = (label, title, intro) =>
@@ -93,6 +93,11 @@ export function layout({ route, title, description, body }, origin) {
     name,
     alternateName: 'Abu Bakr Aid Foundation',
     legalName: publication.legalName,
+    identifier: {
+      '@type': 'PropertyValue',
+      propertyID: 'Corporate Affairs Commission (Nigeria) IT number',
+      value: publication.registration,
+    },
     email,
     sameAs: social.map(([, url]) => url),
     ...(origin && { url: origin + '/', logo: origin + '/assets/emblem-primary.svg' }),

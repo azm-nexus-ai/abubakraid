@@ -7,7 +7,7 @@
 | Thema | Benötigt |
 | --- | --- |
 | Spaceship, später möglich | Für die eigene Domain den exakten Domainnamen und gewünschte Hauptadresse mit oder ohne www bestätigen. DNS-Änderungen später im autorisierten Konto durchführen oder delegierten Zugriff für diese Domain bereitstellen. |
-| Betreiber | Der Chairman hat seine Funktion bestätigt. Für die rechtliche Prüfung die vollständige Anschrift, den Umfang der Vertretungsbefugnis, die endgültige Registernummer und die Rechtsform mit den Gründungsunterlagen oder einem aktuellen Auszug der Corporate Affairs Commission abgleichen. Die Vorgangsreferenz aus der Übersicht ist kein Nachweis der endgültigen Registernummer. |
+| Betreiber | CAC-Nummer, Eintragungsdatum, Anschrift und Funktion des Chairman sind mit den Unterlagen abgeglichen. Vor der Übernahme personenbezogener Angaben auf Vercel den zulässigen Empfängerkreis klären. Vor einer öffentlichen Anzeige prüfen, welche Angaben zur Anschrift und Vertretung erforderlich und zur Veröffentlichung freigegeben sind. |
 | Datenschutz | Verantwortliche Stelle, Zielmärkte, zuständige Kontaktstelle, tatsächliche Aufbewahrung und Löschung von Anfragen sowie etwaige weitere Dienstleister bestätigen. |
 | PayPal, optional | Kontotyp und tatsächliche Empfängeranzeige in PayPal prüfen. Erlaubnis von PayPal für diese Sammlung, Vollmacht der Foundation und Abwicklung der Weiterleitung einschließlich Gebühren und Erstattungen klären. Alternativ bis zum offiziellen Konto deaktiviert lassen. |
 | Freigabe | Geprüfte Rechtstexte für den endgültigen Stand. Anschließend Sadiqs ausdrückliches Ja zur Veröffentlichung dieses Standes. |
@@ -16,7 +16,7 @@ Keine Passwörter, Kontozugangsdaten, Zahlungsdaten, Identitätsdokumente oder p
 
 ## Rechtsprüfung und Datenschutz
 
-Für die lokale Prüfung von `/legal/` kann der Build mit `LOCAL_OPERATOR_REVIEW=1` sowie `REVIEW_LOCATION` und `REVIEW_CHAIRMAN` ausgeführt werden. Werte nur lokal bereitstellen. Der Entwurf landet in einem eigenen temporären Verzeichnis außerhalb von `dist`. Bei Vercel werden diese Variablen ignoriert. Vorläufige Angaben bleiben außerhalb des Repositorys und ersetzen weder die Prüfung der Registeranschrift und Vertretung noch die Zahlungsberechtigung.
+Für die lokale Prüfung von `/legal/` kann der Build mit `LOCAL_OPERATOR_REVIEW=1` sowie `REVIEW_REGISTERED_ADDRESS` und `REVIEW_CHAIRMAN` ausgeführt werden. Werte nur lokal bereitstellen. Der Entwurf landet in einem eigenen temporären Verzeichnis außerhalb von `dist`. Bei Vercel werden diese Variablen ignoriert. Die vollständige Registeranschrift und der Name des Chairman bleiben außerhalb des öffentlichen Repositorys. Der private Prüfstand ersetzt weder die Freigabe zur Veröffentlichung noch eine Zahlungsberechtigung.
 
 Für Nigeria sind insbesondere die Informationspflichten nach Abschnitt 27, die Rechte nach Abschnitten 34 bis 38, Auslandsübermittlungen nach Abschnitten 41 bis 43 und das Beschwerderecht nach Abschnitt 46 des [Nigeria Data Protection Act 2023](https://ndpc.gov.ng/wp-content/uploads/2024/03/Nigeria_Data_Protection_Act_2023.pdf) zu prüfen. Artikel 27 der [Umsetzungsrichtlinie der NDPC von 2025](https://ndpc.gov.ng/wp-content/uploads/2025/07/NDP-ACT-GAID-2025-MARCH-20TH.pdf) behandelt die konkreten Hinweise an Betroffene. Die Datenschutzerklärung muss den tatsächlichen Betrieb abbilden.
 
@@ -30,6 +30,8 @@ Die Sprache des Auftrags und der Ort eines Projekts bestimmen für sich genommen
 ## PayPal
 
 Ein angegebener Kontoinhaber und eine E-Mail-Adresse allein belegen keine Empfangsberechtigung. Derzeit ist `publication.paypal` auf `null` gesetzt. Die lokale Website zeigt eine Kontaktmöglichkeit und lädt keinen PayPal-Code. Ein Launch ohne Onlinezahlungen bleibt möglich.
+
+Artikel 7 der Satzung benennt den Vorsitz als Sprecher und Zeichnungsberechtigten für das Foundation-Konto. Artikel 8 nennt Spenden als Einnahmequelle. Artikel 10 sieht ein von der Foundation bestimmtes Bankkonto, die dort geregelten Zeichnungsbefugnisse sowie die Einzahlung des nach der genehmigten Handkasse verbleibenden Betrags innerhalb von 48 Stunden nach Eingang vor. Alle Einnahmen und Ausgaben sind zu erfassen. Vor einer Zwischenlösung die Einhaltung auch bei Auszahlungssperren, Währungsumrechnung und Wochenenden klären. Aus dem Vorsitz allein ergibt sich keine Genehmigung für ein persönliches PayPal-Konto.
 
 Vor Aktivierung im Konto Empfangsfähigkeit für Spenden im Kontoland, etwaige Einschränkungen, Kontoinhaber und Bevollmächtigung prüfen. Bei Sammlung über Dritte deren Funktion, Weiterleitung, Abrechnung, Gebühren und Erstattungen verbindlich klären und transparent darstellen. Bei Unklarheit auf das offizielle Konto warten.
 

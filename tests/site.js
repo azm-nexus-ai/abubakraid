@@ -74,6 +74,12 @@ try {
     assert.equal(schema.name, 'Abū Bakr Aid Foundation');
     assert.equal(schema.alternateName, 'Abu Bakr Aid Foundation');
     assert.equal(schema.legalName, 'Abu Bakr Legacy Foundation');
+    assert.equal(schema.identifier.value, '9671941');
+    assert.equal(schema.identifier.propertyID, 'Corporate Affairs Commission (Nigeria) IT number');
+    assert.match(
+      await page.locator('footer .legal').textContent(),
+      /Abu Bakr Legacy Foundation · CAC IT 9671941/,
+    );
     assert.deepEqual(
       schema.sameAs,
       social.map(([, url]) => url),

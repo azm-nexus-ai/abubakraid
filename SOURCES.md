@@ -36,10 +36,14 @@ These exports show preparation and materials. Verify clearance for public use of
 
 ## Public and registered names
 
-The Foundation confirmed that Abu Bakr Aid Foundation is its public brand and Abu Bakr Legacy Foundation is its registered name in Nigeria. The approved visual identity uses the spelling Abū Bakr Aid Foundation. The supplied Corporate Affairs Commission overview lists the entry as “Incorporated Trustee” with an approved incorporation application. Check the final register details against the certificate before publication. The application reference and date are omitted. The overview establishes neither tax treatment nor authority to receive donations through a particular account.
+The Foundation confirmed that Abu Bakr Aid Foundation is its public brand and Abu Bakr Legacy Foundation is its registered name in Nigeria. The approved visual identity uses the spelling Abū Bakr Aid Foundation. The Foundation supplied three documents from Nigeria’s Corporate Affairs Commission (CAC). The registration details below are based on those records. The website makes no claim of independent registry verification.
+
+- The Certificate of Incorporation and the Status Report, page 1, agree on IT number 9671941 and registration on 10 July 2026. The status report identifies the form as Incorporated Trustee. Its status entry describes the report date only.
+- The Status Report, pages 1–2, and Constitution, articles 2 and 7, support the registered office and the chairman’s role. No postal code is recorded. Keep the underlying documents and personal information outside the repository.
+- Constitution, articles 3 and 8–11, sets out the objects, permitted income, use of funds, accounting and independent annual audit requirements. These are obligations. They do not prove that an audit has taken place or that any particular collection account is authorised.
 
 ## Contact and social verification
 
 Sadiq confirmed abubakraidfoundation@gmail.com as the public inbox. The connected publishing profile identified X @AbuBakrAidOrg and YouTube @abubakraidfoundation (channel UCRMhgMKz2QPOEiffTI55W0g) with matching Foundation names. The other requested accounts could not be verified and are omitted. Use only Foundation-confirmed URLs for additional channels.
 
-Vercel is the designated host and Spaceship manages the domain. The remaining operator details and applicable privacy obligations require review. Financial reporting can expand when approved figures or reports are available.
+Vercel is the designated host and Spaceship manages the domain. The public disclosure of operator details and the privacy notice remain subject to review. Financial reporting can expand when approved figures or reports are available.

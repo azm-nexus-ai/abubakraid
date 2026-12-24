@@ -152,6 +152,11 @@ export function makePages(payment = null, profile = publication, review) {
       link('/news/school/', 'Our vision for education'),
     ],
     [
+      'How we manage funds',
+      'Our constitution requires us to use funds for the Foundation’s stated purposes, record all income and spending and have our accounts independently audited each year.',
+      link('/legal/', 'View our registration details'),
+    ],
+    [
       'Financial enquiries',
       'For questions about funding, expenses or available financial records, contact the Foundation directly. Please do not send payment details by email.',
       link(mail('Financial records enquiry'), 'Ask about financial records'),

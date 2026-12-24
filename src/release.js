@@ -4,6 +4,8 @@ const required = [
   'legalName',
   'legalForm',
   'jurisdiction',
+  'registration',
+  'registrationDate',
   'address',
   'representative',
   'controller',
@@ -121,7 +123,7 @@ export function releaseSettings(env, hosted, data = publication) {
       origin: '',
       payment: null,
       review: {
-        location: env.REVIEW_LOCATION?.trim(),
+        registeredAddress: env.REVIEW_REGISTERED_ADDRESS?.trim(),
         chairman: env.REVIEW_CHAIRMAN?.trim(),
       },
     };

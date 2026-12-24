@@ -58,6 +58,20 @@ test('The public brand identifies the Nigerian operator separately from any paym
   assert.doesNotMatch(giving, /<dt>PayPal recipient<\/dt>/);
 });
 
+test('The registration matches the certificate and the status report without exposing private records', () => {
+  const legal = makePages().find((item) => item.route === '/legal/').body;
+  assert.ok(
+    legal.includes('Corporate Affairs Commission (CAC)\nIT number 9671941\nRegistered on 10 July 2026'),
+  );
+  assert.doesNotMatch(legal, /Tax identification|Provisional address|CAC\/COM\//i);
+  for (const key of ['registration', 'registrationDate']) {
+    assert.throws(() => releaseSettings(env, true, { ...fixture, [key]: '' }), new RegExp(key));
+  }
+  const impact = makePages().find((item) => item.route === '/impact/').body;
+  assert.match(impact, /Our constitution requires/);
+  assert.match(impact, /href="\/legal\/"/);
+});
+
 test('Vercel uses a guarded static build with no Git auto-deployments', () => {
   assert.equal(config.git.deploymentEnabled, false);
   assert.equal(config.outputDirectory, 'dist');
@@ -102,7 +116,10 @@ test('Only the project review branch builds an unindexed preview with payments o
 });
 
 test('Draft operator details appear only on the review legal page and cannot authorize production', () => {
-  const draft = { REVIEW_LOCATION: ' Test location & district ', REVIEW_CHAIRMAN: 'Example <Chair>' };
+  const draft = {
+    REVIEW_REGISTERED_ADDRESS: ' Test location & district ',
+    REVIEW_CHAIRMAN: 'Example <Chair>',
+  };
   const preview = releaseSettings(
     { ...draft, SITE_URL: 'https://example.org', LOCAL_OPERATOR_REVIEW: '1' },
     false,
@@ -112,9 +129,9 @@ test('Draft operator details appear only on the review legal page and cannot aut
   const pending = { ...fixture, address: '', representative: '' };
   const pages = makePages(preview.payment, pending, preview.review);
   const legal = pages.find((item) => item.route === '/legal/').body;
-  assert.match(legal, /Provisional address<\/h2><div><p>Test location &amp; district<\/p>/);
-  assert.match(legal, /Chairman<\/h2><div><p>Example &lt;Chair&gt;<\/p>/);
-  assert.doesNotMatch(legal, /Registered address|Represented by|<Chair>/);
+  assert.match(legal, /Registered address<\/h2><div><p>Test location &amp; district<\/p>/);
+  assert.match(legal, /Chairman and trustee<\/h2><div><p>Example &lt;Chair&gt;<\/p>/);
+  assert.doesNotMatch(legal, /Provisional address|Represented by|<Chair>/);
   for (const page of pages.filter((item) => item.route !== '/legal/')) {
     assert.doesNotMatch(layout(page, ''), /Test location|Example &lt;Chair/);
   }
