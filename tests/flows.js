@@ -22,6 +22,12 @@ const db = new PGlite();
 const sql = async (q, args) => (await db.query(q, args)).rows;
 const goto = (path) => page.goto(origin + path);
 const click = (label) => page.getByRole('button', { name: label, exact: true }).click();
+async function capture(name) {
+  if (process.env.REVIEW_DIR)
+    await page
+      .locator('#subscription')
+      .screenshot({ path: process.env.REVIEW_DIR + '/' + name + '.png' });
+}
 const scan = async () => {
   const issues = await page.evaluate(async () =>
     (
@@ -68,14 +74,23 @@ try {
     await page.getByRole('link', { name: partner ? 'Discuss a partnership' : 'Offer your time' }).click();
     await page.locator('[data-enquiry]').waitFor();
     assert.equal(await page.locator('[name=project]').inputValue(), 'water');
-    await page.locator('[name=name]').fill('Test Reader');
+    if (partner) await page.locator('[name=name]').fill('Test Reader');
+    else {
+      assert.deepEqual(await page.locator('form [name]').evaluateAll((els) => els.map((el) => el.name)), [
+        'preference',
+        'role',
+        'project',
+        'when',
+      ]);
+      await page.locator('[name=preference]').selectOption('email');
+    }
     if (partner) {
       await page.locator('[name=organisation]').fill('Example organisation');
       await page.locator('[name=sector]').selectOption({ index: 2 });
       await page.locator('[name=role]').fill('Coordinator');
     } else await page.locator('[name=role]').selectOption({ index: 2 });
     await page.locator('[name=when]').fill('Friday');
-    await page.locator('textarea').fill('A&B + <b>test</b> #1');
+    if (partner) await page.locator('textarea').fill('A&B + <b>test</b> #1');
     await click('Review draft');
     assert.equal(await page.locator('[data-review]').isVisible(), false);
     await page.getByRole('checkbox').check();
@@ -83,11 +98,13 @@ try {
     const link = new URL(await page.locator('[data-review] a').getAttribute('href'));
     assert.equal(link.pathname, email);
     assert.ok(link.searchParams.get('body').includes('Access to water'));
-    assert.ok(link.searchParams.get('body').includes('A&B + <b>test</b> #1'));
+    assert.ok(
+      link.searchParams.get('body').includes(partner ? 'A&B + <b>test</b> #1' : 'Reply by email'),
+    );
     assert.equal(await page.locator('.draft b').count(), 0);
     await scan();
     await click('Edit draft');
-    assert.equal(await page.locator('[name=name]').inputValue(), 'Test Reader');
+    assert.equal(await page.locator('[name=when]').inputValue(), 'Friday');
   }
   assert.deepEqual(requests, []);
   await goto('/privacy/');
@@ -103,6 +120,7 @@ try {
   assert.equal(requests.length, 1);
   await goto('/newsletter/');
   const address = page.getByLabel('Email address');
+  await capture('01-Consent');
   await address.fill('reader@example.org');
   await click('Send confirmation');
   assert.equal(messages.length, 0);
@@ -110,22 +128,28 @@ try {
   await scan();
   await click('Send confirmation');
   await page.getByText('Check your inbox.', { exact: false }).waitFor();
+  await capture('02-Requested');
   const link = messages[0].text.split('\n').find((l) => l.includes('#confirm='));
   await page.goto(link);
   await page.getByText('Confirm my subscription').waitFor();
   assert.equal(page.url(), origin + '/newsletter/');
   assert.equal((await sql('SELECT confirmed FROM letter_subscriber'))[0].confirmed, null);
   await scan();
+  await capture('03-Confirmation');
   await click('Confirm my subscription');
   await page.getByText('Your subscription is confirmed.', { exact: false }).waitFor();
+  await capture('04-Confirmed');
   await goto('/newsletter/');
   await click('Manage or unsubscribe');
   await address.fill('reader@example.org');
+  await capture('05-Management');
   await click('Request a link');
   await page.getByText('Check your inbox.', { exact: false }).waitFor();
   await page.goto(messages[1].text.split('\n').find((l) => l.includes('#unsubscribe=')));
+  await capture('06-Withdrawal');
   await click('Unsubscribe');
   await page.getByText('You are unsubscribed.', { exact: false }).waitFor();
+  await capture('07-Removed');
   assert.deepEqual(await sql('SELECT id FROM letter_subscriber'), []);
   assert.deepEqual(failures, []);
   assert.deepEqual(await page.context().cookies(), []);

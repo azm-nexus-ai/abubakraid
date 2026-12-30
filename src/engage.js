@@ -6,7 +6,7 @@ import { escapeHtml as esc, published, publicationBody } from './publications.js
 const records = {
   meals: [
     'Sharing Friday lunch',
-    'Potiskum, Nigeria',
+    'Potiskum, Yobe State, Nigeria',
     'Packing rice into lunch boxes is the last step we see in the kitchen. The photographs come from different Fridays, so counting boxes across the images would give a misleading total.',
     'Meals served per Friday',
     'We have no verified count of portions or people reached to publish.',
@@ -60,19 +60,23 @@ function enquiry(partner) {
     `<label>${label}<select name="${key}" required><option value="">Choose one</option>${options(items)}</select></label>`;
   const role = partner ? 'Partnership' : 'Volunteer';
   const subject = role + ' enquiry';
-  const help = partner
-    ? 'What could you contribute, and what would you like the Foundation to do?'
-    : 'What would you like to help with? Include any relevant experience.';
   return `<div class="wrap block split enquiry">
  <div>${kicker('Get involved')}<h1>${partner ? 'Work <em>together.</em>' : 'Volunteer <em>your time.</em>'}</h1>
- <p>${partner ? 'Introduce your organisation and propose a shared goal. We review proposals before agreeing to any partnership.' : 'Tell us when and how you can help. Please wait for confirmation before travelling or taking on a role.'}</p>
+ <p>${partner ? 'Introduce your organisation and propose a shared goal. We review proposals before agreeing to any partnership.' : 'Tell us when and how you can help. A supervisor must confirm suitability, training and safeguarding clearance privately before you start. Please wait for confirmation before travelling.'}</p>
  <p>Review your draft here, then send it from your email app. Your details stay in this tab until you copy the draft or open your email app.</p>
  <p>Leave out identity documents, payment details and information about children. We keep routine enquiries for 12 months after closure.</p>
  ${link('/privacy/', 'How we use your information')}<p>Prefer to write directly?</p>${link(mail(subject), email)}</div>
  <div class="sheet" data-enquiry="${subject}" hidden>
  <form method="post" autocomplete="off">
  <h2>${role} enquiry</h2>
- ${field('Your name', 'name', '', 'autocomplete="name"')}
+ ${
+   partner
+     ? field('Your name', 'name', '', 'autocomplete="name"')
+     : choices('Contact preference', 'preference', [
+         ['email', 'Reply by email'],
+         ['call', 'Email me to arrange a call'],
+       ])
+ }
  ${
    partner
      ? field('Organisation', 'organisation', '', 'autocomplete="organization"') +
@@ -101,7 +105,7 @@ function enquiry(partner) {
  }
  ${choices('Area of interest', 'project', [...topics, ['all', 'Foundation-wide']])}
  ${field(partner ? 'Proposed timeframe' : 'Your availability', 'when')}
- <label>${help}<textarea required maxlength="400" name="proposal" rows="5"></textarea></label>
+ ${partner ? '<label>What could you contribute, and what would you like the Foundation to do?<textarea required maxlength="400" name="proposal" rows="5"></textarea></label>' : ''}
  <label class="tick"><input type="checkbox" required>I would like the Foundation to use my message to respond to this enquiry.</label>
  <button class="btn">Review draft ${glyph('arrow')}</button>
  </form>
@@ -167,7 +171,7 @@ export function expand(page) {
   page(
     '/get-involved/volunteer/',
     'Volunteer enquiries',
-    'Tell the Foundation about your availability, experience and interests.',
+    'Tell the Foundation about your availability, preferred contact and interests.',
     enquiry(false),
   );
 }

@@ -93,10 +93,10 @@
     const status = find('[role=status]', review);
     const original = address.href;
     panel.hidden = false;
-    fields.proposal.oninput = () => fields.proposal.setCustomValidity('');
+    if (fields.proposal) fields.proposal.oninput = () => fields.proposal.setCustomValidity('');
     form.onsubmit = (e) => {
       e.preventDefault();
-      if (!fields.proposal.value.trim()) {
+      if (fields.proposal && !fields.proposal.value.trim()) {
         fields.proposal.setCustomValidity('Please include a short message.');
         fields.proposal.reportValidity();
         return;
@@ -124,7 +124,7 @@
       form.hidden = false;
       address.href = original;
       draft.textContent = '';
-      fields.namedItem('name').focus();
+      fields[0].focus();
     };
     find('[data-copy]', review).onclick = async () => {
       try {

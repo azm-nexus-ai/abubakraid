@@ -4,7 +4,7 @@ The site stays statically generated. A single optional Node function under `/api
 
 ## Review a change
 
-1. Run `npm ci --ignore-scripts`, `npm audit`, `npm test` and `npm run check:giving`. The test database runs in memory. All mail stays in a test outbox. No provider credentials are needed.
+1. Run `npm ci --ignore-scripts`, `npm audit`, `npm test` and `npm run check:giving`. The test database runs in memory. All mail stays in a test outbox. No provider credentials are needed. To save local subscription screenshots after building, use `REVIEW_DIR=mail-preview/flow node tests/flows.js`.
 2. Run `npm run newsletter` for six HTML and text examples under `mail-preview/`. Links use a reserved domain. Use `npm run newsletter -- issue-slug` for a reviewed edition.
 3. Review the existing films and their transcripts, the new mobile flows, and keyboard and reduced-motion behaviour. A static preview displays the sample letter with registration closed. No one can subscribe in a preview.
 4. Use only a protected preview of `feature/engagement`. Do not assign production domains. Follow the [release controls](../LAUNCH.md) for a separately authorised production change. The new legal copy needs review before publication.
@@ -23,6 +23,14 @@ Keep drafts and evidence in the Foundation’s restricted Drive. Never commit an
 | cover | Optional `alt`, `caption`, `width` and `height`. Keep the cleared JPEG under 500 KB at `public/assets/<slug>.jpg`. Email uses an inline attachment. |
 
 Publication displays entries in the archive and on the relevant project. No build emails subscribers. Retain the difference between projected and observed outcomes, dated primary sources and the distinction between outside reporting and Foundation work. Check distribution permissions, including for quotations, logos and images. Confirm the wording, timeframe, counting method, evidence and approval for each measure in [engage.js](../src/engage.js). Never infer reach from photos. Keep leads separate from authorised announcements.
+
+## Enquiry and giving handoff
+
+Route incoming institutional email to the existing private register. Keep the public source, verification date, purpose, assigned owner, approved recipient and wording, authority and next review there. Stop follow-ups after a decline. The site has no outreach sender or reminder queue. Approval to exchange documents, announce a partnership and reproduce logos must be recorded separately.
+
+The volunteer draft asks only for contact preference, role, area and availability. Keep screening and incident records outside this channel. Require a supervisor, training, appropriate clearance and supervision before any assignment. Do not promise a confidential incident pathway until its primary and backup contacts and escalation process have been tested.
+
+The offline reconciliation check uses fictional references and integer minor units. A future integration needs a private financial register with unique provider references and receipts, gross amount, fees, cleared amount, refunds, restrictions, purpose and reporting date. Confirm provider authenticity and reconcile against a bank entry before counting a gift. Compare like currencies and apply restricted funds once, solely to their approved purpose. The check never contacts a payment provider or reads financial data.
 
 ## Activate only after approval
 
