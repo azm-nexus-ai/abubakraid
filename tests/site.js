@@ -1,3 +1,4 @@
+import { published } from '../src/publications.js';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -92,6 +93,11 @@ try {
         assert.ok(
           url.startsWith('mailto:' + email) ||
             schema.sameAs.includes(url) ||
+            published().some(
+              (item) =>
+                route === '/news/' + item.slug + '/' &&
+                item.sections?.some((section) => section.links?.some((source) => source.url === url)),
+            ) ||
             (route === '/privacy/' &&
               [
                 'https://ndpc.gov.ng/contact/',

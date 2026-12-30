@@ -27,6 +27,10 @@ export const server = http.createServer((req, res) => {
   } catch {
     return res.writeHead(400).end();
   }
+  if (path === '/api/engagement/' && req.method === 'GET')
+    return res
+      .writeHead(200, { ...security, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
+      .end(JSON.stringify({ ok: true, newsletter: false, withdrawal: false, analytics: false }));
   if (!['GET', 'HEAD'].includes(req.method)) return res.writeHead(405).end();
   let file = resolve(root, '.' + path);
   if (!file.startsWith(root + sep) && file !== root) return res.writeHead(403).end();

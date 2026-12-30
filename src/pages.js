@@ -1,3 +1,4 @@
+import { expand, letterLink } from './engage.js';
 import { name, email, programmes, photographs } from './content.js';
 import {
   btn,
@@ -44,14 +45,15 @@ export function makePages(payment = null, profile = publication, review = false)
     </div>
   </section>
   <section class="pillars" aria-label="Our initiatives"><div class="wrap grid">
-    ${programmes.map((p) => `<a href="/projects/#${p.key}">${motif(p.key)}<div><h2>${p.title}</h2><p>${p.summary}</p></div>${glyph('up')}</a>`).join('')}
+    ${programmes.map((p) => `<a href="/projects/${p.key}/">${motif(p.key)}<div><h2>${p.title}</h2><p>${p.summary}</p></div>${glyph('up')}</a>`).join('')}
   </div></section>
   <section class="block split wrap"><div>
     ${kicker('About the Foundation')}<h2>Care begins with <em>open hands.</em></h2>
     <p>In Potiskum, a Friday lunch passes from a cook to a volunteer and into a family’s hands. That simple exchange captures what we value at Abū Bakr Aid Foundation.</p>
     ${link('/about/', 'Meet the Foundation')}
   </div>${seal}</section>
-  <section class="tint"><div class="block wrap">${kicker('News and updates')}<h2>Foundation <em>stories</em></h2>${stories}</div></section>
+  <section class="tint"><div class="block wrap">${kicker('News and updates')}<h2>Foundation <em>stories</em></h2>${stories}${link('/news/', 'Browse all publications')}</div></section>
+  ${letterLink}
   ${invitation}
   <aside class="wrap privacy-note" aria-label="Website privacy">This website uses no cookies or advertising trackers. ${link('/privacy/', 'How we handle your data')}</aside>`,
   );
@@ -124,7 +126,7 @@ export function makePages(payment = null, profile = publication, review = false)
       (p) => `<section id="${p.key}">
     <div class="story-art ${p.key}">${motif(p.key)}</div><div>
     <span class="overline">${p.status}</span><h2>${p.heading}</h2><p>${p.detail}</p>
-    <div class="actions">${play(p)}${link('/news/' + p.film + '/', 'Read the story')}</div></div></section>`,
+    <div class="actions">${play(p)}${link('/projects/' + p.key + '/', 'Project record')}${link('/news/' + p.film + '/', 'Read the story')}</div></div></section>`,
     )
     .join('')}</div>
   ${invitation}`,
@@ -165,14 +167,7 @@ export function makePages(payment = null, profile = publication, review = false)
   ])}`,
   );
 
-  page(
-    '/news/',
-    'News and updates',
-    'Read stories and watch short films about the Foundation’s community work and plans.',
-    `
-  ${lead('From the Foundation', 'News and <em>updates</em>', 'Short films and stories about the people who prepare Friday meals, the well we built and our hopes for a school.')}
-  <section class="wrap block"><h2>Stories from our archive</h2>${stories}</section>${invitation}`,
-  );
+  expand(page);
 
   for (const p of programmes) {
     page(
@@ -181,7 +176,7 @@ export function makePages(payment = null, profile = publication, review = false)
       p.excerpt,
       `<article class="wrap block article">
     <div>${kicker(p.title)}<h1>${p.story}</h1>${p.paragraphs.map((s) => `<p>${s}</p>`).join('')}
-    <div id="transcript"><h2>Film transcript</h2><p>${p.transcript}</p></div>${link('/news/', 'All stories')}</div>
+    <div id="transcript"><h2>Film transcript</h2><p>${p.transcript}</p></div><div class="actions">${link('/projects/' + p.key + '/', 'Project record')}${link('/news/', 'All stories')}</div></div>
     <figure id="film"><video controls playsinline preload="none" poster="/assets/${p.film}.webp" width="540" height="960" aria-label="${p.story}, silent film" src="/assets/${p.film}.mp4"></video>
     <figcaption>Silent film · 22 seconds</figcaption></figure></article>`,
     );
@@ -215,7 +210,12 @@ export function makePages(payment = null, profile = publication, review = false)
     [
       'Volunteer your time',
       'Interested in helping with Friday meals in Potiskum? Send your availability and the tasks you would like to help with. Please confirm arrangements with the Foundation before travelling.',
-      btn(mail('Volunteering with the Friday Charity Project'), 'Ask about volunteering', '', 'up'),
+      btn('/get-involved/volunteer/', 'Ask about volunteering'),
+    ],
+    [
+      'Partner with us',
+      'Representing an organisation? Share your proposed contribution, timing and programme interests.',
+      btn('/get-involved/partner/', 'Propose a partnership'),
     ],
     [
       'Make a donation',
@@ -248,6 +248,11 @@ export function makePages(payment = null, profile = publication, review = false)
       'Email us',
       `<a class="address" href="mailto:${email}">${email}</a>`,
       `<div class="actions">${btn(mail('Foundation enquiry'), 'Write an email', '', 'up')}<button class="text-link copy" hidden>Copy address</button><span role="status" class="copy-status"></span></div>`,
+    ],
+    [
+      'Get involved',
+      'Prepare an enquiry about volunteering or working together.',
+      `<div class="actions">${link('/get-involved/volunteer/', 'Volunteering')}${link('/get-involved/partner/', 'Partnerships')}</div>`,
     ],
     [
       'Official channels',

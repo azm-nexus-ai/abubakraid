@@ -1,3 +1,4 @@
+import { engagementPrivacy } from './letter.js';
 import { email, name } from './content.js';
 import { btn, glyph, kicker, link, mail, motif } from './layout.js';
 import { missingDetails } from './release.js';
@@ -44,12 +45,13 @@ export function privacyRows(profile, payment) {
     ],
     [
       'Browsing and hosting',
-      'We serve the site’s fonts, pictures and films directly. This website sets no cookies and uses no advertising or analytics trackers. Vercel hosts the site and may process your IP address, approximate location, the requested URL, browser information and request time to deliver pages, diagnose errors and protect the service.',
+      'We serve the site’s fonts, pictures and films directly. This website sets no cookies and uses no advertising trackers. Vercel hosts the site and may process your IP address, approximate location, the requested URL, browser information and request time to deliver pages, diagnose errors and protect the service.',
     ],
     [
       'Messages and external links',
       'An email link opens your email app. If you send a message, the Foundation uses your address and the information you provide to respond through Gmail. Please leave out bank details, identity documents and sensitive details about children. X and YouTube receive your visit only when you follow a link to their sites. Their own privacy notices apply.',
     ],
+    ...engagementPrivacy,
     ...(profile.privacyTerms ? [['Purposes and legal bases', escape(profile.privacyTerms)]] : []),
     ...(profile.retention ? [['Retention', escape(profile.retention)]] : []),
     [

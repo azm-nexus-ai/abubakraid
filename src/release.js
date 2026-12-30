@@ -92,7 +92,7 @@ export function releaseSettings(env, hosted, data = publication) {
       env.VERCEL_ENV === 'preview' &&
       env.VERCEL_TARGET_ENV === 'preview' &&
       env.VERCEL_PROJECT_ID === 'prj_4KXQLQVGYa7OyitSBOJYL1bc5rl0' &&
-      env.VERCEL_GIT_COMMIT_REF === 'launch/vercel-readiness' &&
+      ['launch/vercel-readiness', 'feature/engagement'].includes(env.VERCEL_GIT_COMMIT_REF) &&
       /^[a-f0-9]{40}$/.test(sha || '')
     ) {
       return { origin: '', payment: null };
