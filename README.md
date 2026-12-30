@@ -1,10 +1,10 @@
 # Abū Bakr Aid Foundation
 
-Static site for the Foundation. The original GitHub repository had no remote refs, commits or implementation at the time of review. This first version carries forward the existing green and gold identity, the open hands and family emblem, the macron in Abū, the three values and the Foundation’s own films.
+Statically generated Foundation site with one optional Vercel Function. The original GitHub repository had no remote refs, commits or implementation at the time of review. This first version carries forward the existing green and gold identity, the open hands and family emblem, the macron in Abū, the three values and the Foundation’s own films.
 
 ## Local review
 
-Use Node.js 22 or newer and npm. The build uses only Node standard modules. Playwright and axe-core are development dependencies.
+Use Node.js 22 or newer and npm. The build uses only Node standard modules. Playwright, axe-core and the embedded Postgres test database are development dependencies.
 
 ```sh
 npm ci
@@ -29,7 +29,7 @@ The test suite prefers CHROMIUM, then /usr/bin/chromium, then the Playwright bro
 - [Layout](src/layout.js) generates the shared header, footer, dialogs, metadata and structured data. [Build](src/build.js) writes one HTML document per route. Directory indexes support direct links and browser history.
 - [Brand tokens](public/tokens.css) match the Drive kit. [Styles](public/style.css) and [progressive enhancements](public/site.js) are shared. Source fonts and the GLB model live in the kit. The site uses self-hosted web subsets with their licences and a lightweight render.
 - Keep source media in the Foundation archive. Use small approved exports in public/assets. Preserve text alternatives and transcripts. The current MP4s are silent versions with their original on-screen words.
-- This build has no payment processor, submission endpoint, analytics or third-party embeds. Enquiry buttons open the visitor’s own email client.
+- [Engagement operations](docs/engagement.md) covers the newsletter, publication archive, aggregate counts and health checks. Preview builds keep sign-ups, counters and payments disabled. Enquiries are composed locally for the visitor’s email app.
 
 ## Deployment
 

@@ -6,15 +6,24 @@
   "scripts": {
     "build": "node src/build.js",
     "start": "node src/serve.js",
-    "test": "npm run build && node --test tests/*.test.js && node tests/site.js",
+    "test": "npm run build && node --test tests/*.test.js && node tests/site.js && node tests/flows.js",
     "build:vercel": "node src/build.js --vercel",
-    "check:dns": "node src/dns.js"
+    "check:dns": "node src/dns.js",
+    "check:health": "node src/operations.js health",
+    "check:giving": "node src/operations.js giving",
+    "engagement:report": "node src/operations.js report",
+    "newsletter": "node src/operations.js preview",
+    "newsletter:send": "node src/operations.js send"
   },
   "engines": {
     "node": ">=22"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
     "axe-core": "4.14.1",
     "playwright": "1.66.1"
+  },
+  "dependencies": {
+    "postgres": "4.4.0"
   }
 }
